@@ -453,3 +453,56 @@ function benchmarkNoscaPhase1BridgeRepeat20261029() {
   console.log('[NOSCA CENTRAL][PHASE1_REPEAT] ' + JSON.stringify(out));
   return out;
 }
+
+
+/**
+ * NOVARE NEXUS SUPPORT CENTER — authenticated employee identity.
+ * No support spreadsheet access or customer-entered email is required.
+ */
+function getNexusSupportIdentity() {
+  const settings = noscaCentralSettings_();
+  return { ok: true, email: noscaCentralEmployee_(settings.domains) };
+}
+
+/**
+ * Submit a concern through the EXISTING signed owner bridge (same Apps Script
+ * project, separate owner-executed deployment). No search caching, no Drive
+ * discovery, and no exposure of the private support spreadsheet to employees.
+ * The owner, not the browser, determines the stored timestamp.
+ */
+function submitNexusSupportRequest(rawConcern) {
+  const message = String(rawConcern == null ? '' : rawConcern).trim();
+  if (message.length < 1 || message.length > 2000)
+    throw new Error('SUPPORT_MESSAGE_LENGTH_INVALID');
+  const settings = noscaCentralSettings_();
+  const email = noscaCentralEmployee_(settings.domains);
+  const payload = {
+    v: 1, op: 'support_request', timestamp: Date.now(),
+    nonce: Utilities.getUuid(), email: email, message: message
+  };
+  const request = JSON.stringify({
+    payload: payload, signature: noscaBridgeSign_(payload, settings.secret)
+  });
+  // Always use the stable JSON transport for support submissions.
+  const responseText = noscaCentralFetch_(settings.url, request);
+  if (responseText.length > 10000) throw new Error('SUPPORT_RESPONSE_TOO_LARGE');
+  let envelope;
+  try { envelope = JSON.parse(responseText); }
+  catch (_err) { throw new Error('SUPPORT_RESPONSE_INVALID'); }
+  if (!envelope || !envelope.payload || !envelope.signature ||
+      !noscaBridgeConstantEqual_(envelope.signature,
+        noscaBridgeSign_(envelope.payload, settings.secret)))
+    throw new Error('SUPPORT_RESPONSE_UNVERIFIED');
+  const result = envelope.payload;
+  if (result.v !== 1 || result.operation !== 'support_request' ||
+      result.nonce !== payload.nonce || result.ok !== true ||
+      !result.support || result.support.email !== email ||
+      !/^NXS-[0-9]{8}-[A-F0-9]{8}$/.test(String(result.support.requestId || '')) ||
+      !/^[0-9]{4}-[0-9]{2}-[0-9]{2}T/.test(String(result.support.submittedAt || '')))
+    throw new Error('SUPPORT_RECEIPT_INVALID');
+  console.log('[NEXUS SUPPORT] Submission saved ' + result.support.requestId);
+  return {
+    ok: true, reference: result.support.requestId,
+    email: email, submittedAt: result.support.submittedAt
+  };
+}

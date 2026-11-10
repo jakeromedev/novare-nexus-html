@@ -78,7 +78,7 @@
         <p class="support-options-eyebrow">SUPPORT CENTER</p>
         <h2 id="support-options-title">How can we help?</h2>
         <p class="support-options-description">
-          Choose the support option that best matches what you need.
+          Find what you need with NOSCA, or send a message directly to our support team.
         </p>
         <span class="support-options-accent-rule" aria-hidden="true"></span>
       </div>
@@ -135,133 +135,23 @@
         <span class="support-option-copy">
           <span class="support-option-eyebrow">SUPPORT</span>
           <strong>Contact Support</strong>
-          <span>Reach our support team for further assistance.</span>
+          <span>Tell us what you need. We’ll capture your concern and follow up.</span>
         </span>
 
         <span class="support-option-arrow" aria-hidden="true">›</span>
       </button>
 
-      <!-- Guides & Resources -->
-      <button
-        class="support-option-card is-purple"
-        type="button"
-        data-support-action="guides-resources"
-      >
-        <span class="support-option-icon" aria-hidden="true">
-          <svg width="44" height="44" viewBox="0 0 24 24" fill="none"
-               stroke="currentColor" stroke-width="1.9"
-               stroke-linecap="round" stroke-linejoin="round">
-            <path d="M4 5h6c2 0 3 1 3 3v11c0-2-1-3-3-3H4z"/>
-            <path d="M20 5h-6c-2 0-3 1-3 3v11c0-2 1-3 3-3h6z"/>
-          </svg>
-        </span>
-
-        <span class="support-option-copy">
-          <span class="support-option-eyebrow">SELF-SERVICE</span>
-          <strong>Guides &amp; Resources</strong>
-          <span>Explore user guides, FAQs and how-to resources.</span>
-        </span>
-
-        <span class="support-option-arrow" aria-hidden="true">›</span>
-      </button>
-
-      <!-- Service Status -->
-      <button
-        class="support-option-card is-orange"
-        type="button"
-        data-support-action="service-status"
-      >
-        <span class="support-option-icon" aria-hidden="true">
-          <svg width="44" height="44" viewBox="0 0 24 24" fill="none"
-               stroke="currentColor" stroke-width="1.9"
-               stroke-linecap="round" stroke-linejoin="round">
-            <path d="M12 3 19 6v5c0 5-3 8-7 10-4-2-7-5-7-10V6z"/>
-            <path d="m9 12 2 2 4-4"/>
-          </svg>
-        </span>
-
-        <span class="support-option-copy">
-          <span class="support-option-eyebrow">SYSTEM HEALTH</span>
-          <strong>Service Status</strong>
-          <span>Check the status of our key systems and applications.</span>
-        </span>
-
-        <span class="support-option-arrow" aria-hidden="true">›</span>
-      </button>
     </div>
   </section>
 
 
   <!-- =======================================================
-       FAQ + QUICK LINKS
+       QUICK LINKS (FAQ removed by request)
   ======================================================== -->
   <section
     class="support-content-grid"
-    aria-label="Help resources"
+    aria-label="Support resources"
   >
-    <!-- Frequently Asked Questions -->
-    <section
-      class="support-faq support-panel"
-      aria-labelledby="support-faq-title"
-    >
-      <header class="support-section-header">
-        <div class="support-section-title-group">
-          <span class="support-section-icon" aria-hidden="true">
-            <svg width="30" height="30" viewBox="0 0 24 24" fill="none"
-                 stroke="currentColor" stroke-width="1.9"
-                 stroke-linecap="round" stroke-linejoin="round">
-              <path d="M4 5h6c2 0 3 1 3 3v11c0-2-1-3-3-3H4z"/>
-              <path d="M20 5h-6c-2 0-3 1-3 3v11c0-2 1-3 3-3h6z"/>
-            </svg>
-          </span>
-
-          <h2 id="support-faq-title">Frequently Asked Questions</h2>
-        </div>
-      </header>
-
-      <div
-        id="support-faq-list"
-        class="support-faq-list"
-        aria-live="polite"
-      >
-        <button
-          class="support-faq-item"
-          type="button"
-          data-support-action="faq-system-access"
-        >
-          <span>How do I request system access?</span>
-          <span aria-hidden="true">›</span>
-        </button>
-
-        <button
-          class="support-faq-item"
-          type="button"
-          data-support-action="faq-latest-templates"
-        >
-          <span>Where can I find the latest templates?</span>
-          <span aria-hidden="true">›</span>
-        </button>
-
-        <button
-          class="support-faq-item"
-          type="button"
-          data-support-action="faq-operating-guidelines"
-        >
-          <span>What are the SC&amp;A operating guidelines?</span>
-          <span aria-hidden="true">›</span>
-        </button>
-
-        <button
-          class="support-faq-item"
-          type="button"
-          data-support-action="faq-solutioning-toolkit"
-        >
-          <span>How do I use the solutioning toolkit?</span>
-          <span aria-hidden="true">›</span>
-        </button>
-      </div>
-    </section>
-
     <!-- Quick Links -->
     <section
       class="support-links support-panel"
@@ -425,6 +315,79 @@
   </section>
 
 
+
+  <!-- Private support request form: opened by Contact Support or the bottom CTA. -->
+  <div id="support-contact-modal" class="nexus-support-modal" hidden>
+    <button class="nexus-support-modal-backdrop" type="button"
+      data-support-modal-close aria-label="Close support request form"></button>
+    <section class="nexus-support-modal-panel" role="dialog" aria-modal="true"
+      aria-labelledby="support-modal-title" aria-describedby="support-modal-description">
+      <header class="nexus-support-modal-heading">
+        <div class="nexus-support-modal-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M4 5h16v12H9l-5 4V5Z"/><path d="M8 10h8M8 14h5"/>
+          </svg>
+        </div>
+        <div class="nexus-support-modal-heading-text">
+          <p class="nexus-support-modal-eyebrow">NOVARE NEXUS · SUPPORT CENTER</p>
+          <h2 id="support-modal-title">Contact Support</h2>
+        </div>
+        <button type="button" class="nexus-support-modal-x" data-support-modal-close
+          aria-label="Close dialog">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+        </button>
+      </header>
+      <div class="nexus-support-modal-body">
+        <div id="support-modal-form-view">
+          <p id="support-modal-description" class="nexus-support-modal-intro">
+            Share your concern and our support team can review it. No email drafting needed.
+          </p>
+          <form id="support-contact-form" novalidate>
+            <div class="nexus-support-account">
+              <span class="nexus-support-account-icon" aria-hidden="true">@</span>
+              <span class="nexus-support-account-copy">
+                <span class="nexus-support-field-caption">SENDING AS</span>
+                <strong id="support-contact-email">Checking your account…</strong>
+              </span>
+              <span class="nexus-support-account-verified" title="Verified Google Workspace identity">Workspace</span>
+            </div>
+            <label class="nexus-support-field-label" for="support-contact-message">
+              How can we help? <span aria-hidden="true">*</span>
+            </label>
+            <textarea id="support-contact-message" name="concern" rows="6"
+              minlength="1" maxlength="2000" required
+              placeholder="Describe what happened, what you need, or what you were trying to do…"></textarea>
+            <div class="nexus-support-message-bottom">
+              <span>Please avoid passwords and sensitive customer information.</span>
+              <span id="support-contact-counter">0 / 2000</span>
+            </div>
+            <p id="support-contact-error" class="nexus-support-form-error" role="alert" hidden></p>
+            <footer class="nexus-support-modal-actions">
+              <button type="button" class="nexus-support-cancel" data-support-modal-close>Cancel</button>
+              <button id="support-contact-submit" class="nexus-support-submit" type="submit" disabled>
+                <svg class="nexus-support-submit-icon" width="18" height="18" viewBox="0 0 24 24"
+                  fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/>
+                </svg>
+                <span id="support-submit-label">Send concern</span>
+              </button>
+            </footer>
+          </form>
+        </div>
+        <div id="support-modal-success" class="nexus-support-success" role="status" hidden>
+          <div class="nexus-support-success-icon" aria-hidden="true">✓</div>
+          <h3>Concern submitted</h3>
+          <p>Your message was securely recorded. The support team can review it using your verified Novare email.</p>
+          <div class="nexus-support-receipt">
+            <span>Reference number</span><strong id="support-success-reference"></strong>
+            <span>Submitted</span><strong id="support-success-timestamp"></strong>
+          </div>
+          <button type="button" class="nexus-support-submit nexus-support-done" data-support-modal-close>Done</button>
+        </div>
+      </div>
+    </section>
+  </div>
 
   <p
     id="support-status"

@@ -507,26 +507,10 @@
         id: "contact-support",
         eyebrow: "SUPPORT",
         title: "Contact Support",
-        description: "Reach our support team for further assistance.",
+        description: "Tell us what you need. We’ll capture your concern and follow up.",
         icon: "people",
         themeClass: "is-green"
       },
-      {
-        id: "guides-resources",
-        eyebrow: "SELF-SERVICE",
-        title: "Guides & Resources",
-        description: "Explore user guides, FAQs and how-to resources.",
-        icon: "book",
-        themeClass: "is-purple"
-      },
-      {
-        id: "service-status",
-        eyebrow: "SYSTEM HEALTH",
-        title: "Service Status",
-        description: "Check the status of our key systems and applications.",
-        icon: "shield",
-        themeClass: "is-orange"
-      }
     ],
 
     faqs: [
@@ -600,7 +584,9 @@
     const grid = pageRoot.querySelector("#support-options-grid");
     if (!grid || !Array.isArray(items)) return;
 
-    grid.innerHTML = items.map(function (item) {
+    grid.innerHTML = items.filter(function (item) {
+      return item && (item.id === "ask-nosca" || item.id === "contact-support");
+    }).map(function (item) {
       const eyebrowById = {
         "ask-nosca": "AI ASSISTANT",
         "contact-support": "SUPPORT",
@@ -3387,6 +3373,14 @@
     if (action === "ask-nosca") {
       openNoscaChat();
       showSupportStatus(pageRoot, "Ask NOSCA opened.");
+      return;
+    }
+
+    if (action === "contact-support" || action === "submit-support-request") {
+      if (window.NexusSupportLinks && typeof window.NexusSupportLinks.openContactForm === "function") {
+        const button = pageRoot.querySelector('[data-support-action="' + action + '"]');
+        window.NexusSupportLinks.openContactForm(pageRoot, button);
+      }
       return;
     }
 

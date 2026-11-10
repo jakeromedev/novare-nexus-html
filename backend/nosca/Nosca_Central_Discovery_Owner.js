@@ -50,7 +50,7 @@ function noscaOwnerAuthorize_(envelope, cfg) {
   if (!envelope || !envelope.payload || typeof envelope.signature !== 'string')
     throw new Error('INVALID_ENVELOPE');
   const p = envelope.payload;
-  if (p.v !== 1 || ['ping', 'lookup'].indexOf(p.op) < 0 ||
+  if (p.v !== 1 || ['ping', 'lookup', 'support_request'].indexOf(p.op) < 0 ||
       !Number.isFinite(p.timestamp) || Math.abs(Date.now() - p.timestamp) > 60000 ||
       !/^[0-9a-f-]{30,50}$/i.test(String(p.nonce || '')))
     throw new Error('INVALID_TIMESTAMP_OR_NONCE');
@@ -63,6 +63,11 @@ function noscaOwnerAuthorize_(envelope, cfg) {
   const question = String(p.question || '').replace(/\s+/g, ' ').trim();
   if (p.op === 'lookup' && (!question || question.length > 500))
     throw new Error('INVALID_QUESTION');
+  // Support messages preserve line breaks, unlike search keywords.
+  const message = p.op === 'support_request'
+    ? String(p.message == null ? '' : p.message).trim() : '';
+  if (p.op === 'support_request' && (message.length < 1 || message.length > 2000))
+    throw new Error('INVALID_SUPPORT_MESSAGE');
   const nonceKey = 'nosca-central-' + Utilities.base64EncodeWebSafe(
     Utilities.computeDigest(Utilities.DigestAlgorithm.SHA_256, p.nonce)).slice(0, 50);
   const cache = CacheService.getScriptCache();
@@ -71,7 +76,7 @@ function noscaOwnerAuthorize_(envelope, cfg) {
   // The response-mode request is authenticated by the same HMAC as the query.
   if (p.responseFormat !== undefined && p.responseFormat !== 'html-b64-v1')
     throw new Error('INVALID_RESPONSE_FORMAT');
-  return { op: p.op, email: email, question: question, nonce: p.nonce,
+  return { op: p.op, email: email, question: question, message: message, nonce: p.nonce,
     responseFormat: p.responseFormat === 'html-b64-v1' ? 'html-b64-v1' : 'content-json' };
 }
 
@@ -163,6 +168,78 @@ function noscaOwnerJson_(obj, mode) {
 }
 
 /**
+ * Support requests are stored in a PRIVATE, owner-only spreadsheet. Employees
+ * never receive its ID or access rights. Only identity-verified signed requests
+ * reach this function. No customer-entered email or timestamp is trusted.
+ */
+function noscaOwnerSaveSupportRequest_(auth, cfg) {
+  const spreadsheetId = String(PropertiesService.getScriptProperties()
+    .getProperty('NEXUS_SUPPORT_SPREADSHEET_ID') || '').trim();
+  if (!/^[A-Za-z0-9_-]{20,}$/.test(spreadsheetId))
+    throw new Error('SUPPORT_STORAGE_NOT_CONFIGURED');
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    const sheet = SpreadsheetApp.openById(spreadsheetId).getSheetByName('Support Requests');
+    if (!sheet) throw new Error('SUPPORT_STORAGE_SHEET_MISSING');
+    const when = new Date();
+    const requestId = 'NXS-' + Utilities.formatDate(when, 'Asia/Manila', 'yyyyMMdd') +
+      '-' + Utilities.getUuid().slice(0, 8).toUpperCase();
+    // Avoid formula injection while preserving ordinary message text.
+    const plainMessage = /^[\s]*[=+\-@]/.test(auth.message)
+      ? "'" + auth.message : auth.message;
+    sheet.appendRow([when, auth.email, plainMessage, requestId]);
+    SpreadsheetApp.flush();
+    return {
+      files: [], apiCalls: 0, elapsedMs: 0, scopeMode: cfg.mode,
+      truncated: false, incompleteSearch: false,
+      support: { requestId: requestId, submittedAt: when.toISOString(), email: auth.email }
+    };
+  } finally {
+    lock.releaseLock();
+  }
+}
+
+/**
+ * Run ONCE in the Apps Script editor as novare.nexus@novare.com.ph.
+ * Creates a private spreadsheet, records its ID in Script Properties, and
+ * returns its URL so administrators can review submitted requests.
+ */
+function setupNexusSupportRequestsSpreadsheet() {
+  const store = PropertiesService.getScriptProperties();
+  const ownerEmail = String(store.getProperty('NOSCA_CENTRAL_OWNER_EMAIL') || '')
+    .trim().toLowerCase();
+  const effective = String(Session.getEffectiveUser().getEmail() || '')
+    .trim().toLowerCase();
+  if (!ownerEmail || ownerEmail !== effective)
+    throw new Error('SUPPORT_SETUP_OWNER_ONLY');
+  let id = String(store.getProperty('NEXUS_SUPPORT_SPREADSHEET_ID') || '').trim();
+  if (id) {
+    const existing = SpreadsheetApp.openById(id);
+    if (!existing.getSheetByName('Support Requests'))
+      throw new Error('SUPPORT_STORAGE_SHEET_MISSING');
+    return { ok: true, created: false, spreadsheetUrl: existing.getUrl(),
+      sheetName: 'Support Requests' };
+  }
+  const book = SpreadsheetApp.create('NOVARE NEXUS - Support Requests');
+  book.setSpreadsheetTimeZone('Asia/Manila');
+  const sheet = book.getSheets()[0];
+  sheet.setName('Support Requests');
+  sheet.appendRow(['Submitted at (Asia/Manila)', 'Employee email', 'Concern', 'Reference']);
+  sheet.setFrozenRows(1);
+  sheet.getRange(1, 1, 1, 4).setFontWeight('bold')
+    .setBackground('#165EEA').setFontColor('#FFFFFF');
+  sheet.setColumnWidths(1, 1, 190);
+  sheet.setColumnWidths(2, 1, 270);
+  sheet.setColumnWidths(3, 1, 540);
+  sheet.setColumnWidths(4, 1, 190);
+  sheet.getRange('A2:A').setNumberFormat('yyyy-mm-dd hh:mm:ss');
+  store.setProperty('NEXUS_SUPPORT_SPREADSHEET_ID', book.getId());
+  return { ok: true, created: true, spreadsheetUrl: book.getUrl(),
+    sheetName: 'Support Requests' };
+}
+
+/**
  * Global doPost in the ONE shared Apps Script project.
  * Never exposes metadata from the employee-executed deployment: owner identity
  * check and a signed request are mandatory. No visitor-provided OAuth tokens.
@@ -179,14 +256,20 @@ function doPost(e) {
 
     const authStarted = Date.now();
     const raw = String(e && e.postData && e.postData.contents || '');
-    if (!raw || raw.length > 3500) throw new Error('INVALID_REQUEST_SIZE');
-    const auth = noscaOwnerAuthorize_(JSON.parse(raw), cfg);
+    if (!raw || raw.length > 14000) throw new Error('INVALID_REQUEST_SIZE');
+    const incoming = JSON.parse(raw);
+    if (raw.length > 3500 && (!incoming || !incoming.payload ||
+        incoming.payload.op !== 'support_request'))
+      throw new Error('INVALID_REQUEST_SIZE');
+    const auth = noscaOwnerAuthorize_(incoming, cfg);
     const authMs = Date.now() - authStarted;
 
     const searchStarted = Date.now();
     const result = auth.op === 'ping' ? {
       files: [], apiCalls: 0, truncated: false, incompleteSearch: false, elapsedMs: 0, scopeMode: cfg.mode
-    } : noscaOwnerSearch_(auth.question, cfg);
+    } : auth.op === 'support_request'
+      ? noscaOwnerSaveSupportRequest_(auth, cfg)
+      : noscaOwnerSearch_(auth.question, cfg);
     const searchMs = Date.now() - searchStarted;
 
     // These metrics are signed along with the normal response. No identity,
@@ -202,6 +285,7 @@ function doPost(e) {
       elapsedMs: result.elapsedMs, scopeMode: result.scopeMode,
       performance: performance
     };
+    if (auth.op === 'support_request') payload.support = result.support;
     const signingStarted = Date.now();
     signed = { payload: payload, signature: noscaOwnerSign_(payload, cfg.secret) };
     const signingMs = Date.now() - signingStarted;

@@ -11,6 +11,7 @@
    *
    * Internal UI / same-page actions are intentionally excluded:
    * - ask-nosca
+   * - contact-support / submit-support-request (private form)
    * - guides-resources
    * - view-all-faqs
    * - view-all-resources
@@ -18,30 +19,6 @@
 
   const SUPPORT_LINKS =
     Object.freeze({
-      // ---------------------------------------------------------
-      // PRIMARY SUPPORT OPTIONS
-      // ---------------------------------------------------------
-      "contact-support":
-        "hs-cs",
-
-      "service-status":
-        "hs-ss",
-
-      // ---------------------------------------------------------
-      // FREQUENTLY ASKED QUESTIONS
-      // ---------------------------------------------------------
-      "faq-system-access":
-        "hs-faq-sa",
-
-      "faq-latest-templates":
-        "hs-faq-lt",
-
-      "faq-operating-guidelines":
-        "hs-faq-scaog",
-
-      "faq-solutioning-toolkit":
-        "hs-faq-st",
-
       // ---------------------------------------------------------
       // QUICK LINKS / SUPPORT RESOURCES
       // ---------------------------------------------------------
@@ -61,13 +38,7 @@
         "hs-pg",
 
       "process-howtos":
-        "hs-pht",
-
-      // ---------------------------------------------------------
-      // SUPPORT REQUEST
-      // ---------------------------------------------------------
-      "submit-support-request":
-        "hs-ssr"
+        "hs-pht"
     });
 
   const SUPPORT_CONFIG =
@@ -80,18 +51,13 @@
     });
 
   function initialize(pageRoot) {
-    if (
-      !pageRoot ||
-      !window.NexusManagedLinks
-    ) {
-      return;
+    if (!pageRoot) return;
+    // The private contact form must work even when the managed-link registry
+    // is unavailable to the accessing employee.
+    bindContactSupportForm_(pageRoot);
+    if (window.NexusManagedLinks) {
+      window.NexusManagedLinks.initialize(pageRoot, SUPPORT_CONFIG);
     }
-
-    window.NexusManagedLinks
-      .initialize(
-        pageRoot,
-        SUPPORT_CONFIG
-      );
   }
 
   function refresh(pageRoot) {
@@ -114,10 +80,144 @@
     });
   }
 
+  /* A private form, not a link. Submissions use the signed owner bridge.
+   * No spreadsheet or shared support inbox access is granted to employees. */
+  function bindContactSupportForm_(pageRoot) {
+    const modal = pageRoot.querySelector('#support-contact-modal');
+    const form = pageRoot.querySelector('#support-contact-form');
+    if (!modal || !form || modal.dataset.bound === 'true') return;
+    const concern = pageRoot.querySelector('#support-contact-message');
+    const counter = pageRoot.querySelector('#support-contact-counter');
+    const submit = pageRoot.querySelector('#support-contact-submit');
+    const error = pageRoot.querySelector('#support-contact-error');
+    const emailEl = pageRoot.querySelector('#support-contact-email');
+    const label = pageRoot.querySelector('#support-submit-label');
+    const formView = pageRoot.querySelector('#support-modal-form-view');
+    const successView = pageRoot.querySelector('#support-modal-success');
+    let verifiedEmail = '';
+    let pending = false;
+    let lastTrigger = null;
+
+    function showError(message) {
+      error.textContent = message || 'Something went wrong. Please try again.';
+      error.hidden = false;
+    }
+    function clearError() { error.hidden = true; error.textContent = ''; }
+    function updateForm() {
+      const n = concern.value.length;
+      counter.textContent = n + ' / 2000';
+      submit.disabled = pending || !verifiedEmail || concern.value.trim().length < 1;
+      submit.classList.toggle('is-loading', pending);
+      label.textContent = pending ? 'Sending…' : 'Send concern';
+    }
+    function close() {
+      if (pending) return;
+      modal.hidden = true;
+      clearError();
+      if (lastTrigger && lastTrigger.isConnected) lastTrigger.focus();
+    }
+    function open(trigger) {
+      lastTrigger = trigger || document.activeElement;
+      pending = false;
+      verifiedEmail = '';
+      emailEl.textContent = 'Checking your account…';
+      form.reset();
+      formView.hidden = false;
+      successView.hidden = true;
+      clearError();
+      updateForm();
+      modal.hidden = false;
+      modal.querySelector('[data-support-modal-close]')?.focus();
+      if (!window.google || !google.script || !google.script.run) {
+        showError('Support submission is only available from the deployed NEXUS portal.');
+        return;
+      }
+      google.script.run.withSuccessHandler(function (result) {
+        if (modal.hidden) return;
+        verifiedEmail = result && result.ok && typeof result.email === 'string' ? result.email : '';
+        emailEl.textContent = verifiedEmail || 'Novare account could not be verified';
+        if (!verifiedEmail) showError('Please open NEXUS using your Novare Workspace account.');
+        updateForm();
+        if (verifiedEmail) concern.focus();
+      }).withFailureHandler(function (err) {
+        if (modal.hidden) return;
+        emailEl.textContent = 'Unable to verify Novare account';
+        showError('Please reload NEXUS using your Novare Workspace account.');
+        console.warn('[NEXUS Support] Identity verification failed:', err && err.message);
+        updateForm();
+      }).getNexusSupportIdentity();
+    }
+    concern.addEventListener('input', function () { clearError(); updateForm(); });
+    form.addEventListener('submit', function (event) {
+      event.preventDefault();
+      if (pending) return;
+      const message = concern.value.trim();
+      if (!verifiedEmail) { showError('We could not verify your Novare account.'); return; }
+      if (message.length < 1 || message.length > 2000) {
+        showError('Please enter at least one character (up to 2,000).');
+        return;
+      }
+      if (!window.google || !google.script || !google.script.run) {
+        showError('Unable to connect to NEXUS support. Please retry from the portal.'); return;
+      }
+      pending = true;
+      clearError();
+      updateForm();
+      google.script.run.withSuccessHandler(function (result) {
+        pending = false;
+        updateForm();
+        if (!result || result.ok !== true || !result.reference) {
+          showError('Your concern could not be confirmed. Please try again.'); return;
+        }
+        formView.hidden = true;
+        successView.hidden = false;
+        pageRoot.querySelector('#support-success-reference').textContent = result.reference;
+        const date = new Date(result.submittedAt || '');
+        pageRoot.querySelector('#support-success-timestamp').textContent =
+          Number.isNaN(date.getTime()) ? 'Just now' :
+          date.toLocaleString('en-PH', { timeZone: 'Asia/Manila', dateStyle: 'medium', timeStyle: 'short' });
+        pageRoot.querySelector('.nexus-support-done')?.focus();
+      }).withFailureHandler(function (err) {
+        pending = false;
+        updateForm();
+        console.warn('[NEXUS Support] Submission failed:', err && err.message);
+        showError('Unable to save your concern. Please retry, or contact your NEXUS administrator.');
+      }).submitNexusSupportRequest(message);
+    });
+    pageRoot.addEventListener('click', function (event) {
+      if (event.target.closest('[data-support-modal-close]') && !modal.hidden) close();
+    });
+    pageRoot.addEventListener('keydown', function (event) {
+      if (modal.hidden) return;
+      if (event.key === 'Escape') { event.preventDefault(); close(); return; }
+      if (event.key !== 'Tab') return;
+      const focusables = Array.from(modal.querySelectorAll('button:not([disabled]), textarea:not([disabled])'))
+        .filter(function (el) { return el.getClientRects().length && el.closest('[hidden]') === null; });
+      if (!focusables.length) return;
+      if (event.shiftKey && document.activeElement === focusables[0]) {
+        event.preventDefault(); focusables[focusables.length - 1].focus();
+      } else if (!event.shiftKey && document.activeElement === focusables[focusables.length - 1]) {
+        event.preventDefault(); focusables[0].focus();
+      }
+    });
+    modal._nexusOpen = open;
+    modal.dataset.bound = 'true';
+  }
+
+  function openContactForm(pageRoot, trigger) {
+    if (!pageRoot) return;
+    const root = pageRoot.querySelector('#support-contact-modal') ? pageRoot : pageRoot.querySelector('.support-page');
+    if (!root) return;
+    bindContactSupportForm_(root);
+    const modal = root.querySelector('#support-contact-modal');
+    if (modal && typeof modal._nexusOpen === 'function') modal._nexusOpen(trigger);
+  }
+
   window.NexusSupportLinks =
     Object.freeze({
       initialize: initialize,
       refresh: refresh,
+      openContactForm: openContactForm,
       getConfiguredLinkKeys:
         getConfiguredLinkKeys
     });

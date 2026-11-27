@@ -4536,8 +4536,10 @@
       return;
     }
 
-    // Cached SPA pages keep their state. When returning to Overview,
-    // retry only the assets that previously failed.
+    // Refresh shared labels on return; retain existing cached links and assets.
+    if (window.NexusOverviewLinks && window.NexusOverviewLinks.refreshLabels) {
+      window.NexusOverviewLinks.refreshLabels(pageRoot);
+    }
     retryFailedOverviewAssets(pageRoot);
   }
 

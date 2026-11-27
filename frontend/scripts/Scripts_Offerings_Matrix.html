@@ -77,11 +77,9 @@
   }
   function getFiltered(state) {
     const coe = state.root.querySelector('#offerings-matrix-coe').value;
-    const mark = state.root.querySelector('#offerings-matrix-status').value;
     const query = state.root.querySelector('#offerings-matrix-search').value.trim().toLocaleLowerCase();
     return state.offerings.filter(function (item) {
       if (coe !== 'all' && item.coe !== coe) return false;
-      if (mark !== 'all' && (mark === 'marked') !== Boolean(item.marked)) return false;
       const category = categories.find(function (cat) { return cat.id === item.coe; });
       return !query || [item.name, item.subtitle, item.stage, category ? category.label : '']
         .join(' ').toLocaleLowerCase().includes(query);
@@ -212,7 +210,6 @@
     };
     instances.set(pageRoot, state);
     pageRoot.querySelector('#offerings-matrix-coe').addEventListener('change', function () { render(state); });
-    pageRoot.querySelector('#offerings-matrix-status').addEventListener('change', function () { render(state); });
     pageRoot.querySelector('#offerings-matrix-search').addEventListener('input', function () { render(state); });
     pageRoot.addEventListener('click', function (event) {
       const button = event.target.closest('[data-matrix-view]');

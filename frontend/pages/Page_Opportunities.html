@@ -280,6 +280,15 @@
     class="solutioning-toolkit-section opportunities-panel"
     aria-labelledby="solutioning-toolkit-title"
   >
+    <div class="toolkit-availability-admin" id="toolkit-availability-admin" hidden>
+      <span class="toolkit-availability-caption">Toolkit availability</span>
+      <button type="button" id="toolkit-availability-toggle" class="toolkit-availability-toggle"
+              role="switch" aria-label="Activate Solutioning Toolkit" aria-checked="false"
+              aria-controls="solutioning-toolkit-grid toolkit-coming-soon" disabled>
+        <span class="toolkit-availability-track" aria-hidden="true"><span></span></span>
+        <span id="toolkit-availability-label">Loading…</span>
+      </button>
+    </div>
     <header class="opportunities-panel-header solutioning-toolkit-header">
       <div class="solutioning-toolkit-header-media" aria-hidden="true">
         <img
@@ -359,7 +368,29 @@
       </div>
     </header>
 
-    <div id="solutioning-toolkit-grid" class="solutioning-toolkit-grid" aria-live="polite">
+    <div id="toolkit-availability-status" class="toolkit-availability-status" data-state="load" role="status" aria-live="polite">
+      <div class="availability-feedback">
+        <span class="availability-spinner" aria-hidden="true"></span>
+        <span id="toolkit-availability-message">Loading toolkit…</span>
+      </div>
+      <div class="availability-skeleton-grid is-toolkit" aria-hidden="true"><span class="availability-skeleton-card"><i></i><span><b></b><b></b></span></span><span class="availability-skeleton-card"><i></i><span><b></b><b></b></span></span><span class="availability-skeleton-card"><i></i><span><b></b><b></b></span></span><span class="availability-skeleton-card"><i></i><span><b></b><b></b></span></span></div>
+      <button id="toolkit-availability-retry" class="toolkit-availability-retry" type="button" hidden>Try again</button>
+    </div>
+    <div id="toolkit-coming-soon" class="toolkit-coming-soon" role="status" hidden>
+      <span class="toolkit-coming-soon-icon" aria-hidden="true">
+        <svg width="36" height="36" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="5" y="7" width="19" height="22" rx="3"/>
+          <path d="M9 12h11M9 17h7M9 22h5" opacity=".85"/>
+          <path d="M24 2l1.6 4.4L30 8l-4.4 1.6L24 14l-1.6-4.4L18 8l4.4-1.6L24 2Z" fill="#fff"/>
+        </svg>
+      </span>
+      <div class="toolkit-coming-soon-copy">
+        <p class="toolkit-coming-soon-kicker">SOLUTIONS ENABLEMENT</p>
+        <h3>Coming soon!</h3>
+        <p class="toolkit-coming-soon-description">A curated collection of frameworks, templates, and resources to support your next solution.</p>
+      </div>
+    </div>
+    <div id="solutioning-toolkit-grid" class="solutioning-toolkit-grid" aria-live="polite" hidden>
 
       <button
         class="toolkit-card is-blue"
@@ -510,6 +541,15 @@
       class="opportunities-panel sales-pillars-panel"
       aria-labelledby="sales-pillars-title"
     >
+      <div class="toolkit-availability-admin" id="sales-pillars-availability-admin" hidden>
+        <span class="toolkit-availability-caption">Repository availability</span>
+        <button type="button" id="sales-pillars-availability-toggle" class="toolkit-availability-toggle"
+                role="switch" aria-label="Activate Sales Pillars Knowledge Repository" aria-checked="false"
+                aria-controls="sales-pillars-grid sales-pillars-coming-soon" disabled>
+          <span class="toolkit-availability-track" aria-hidden="true"><span></span></span>
+          <span id="sales-pillars-availability-label">Loading…</span>
+        </button>
+      </div>
       <header class="opportunities-panel-header">
         <div class="opportunities-panel-title-group">
           <span class="opportunities-panel-icon is-repository" aria-hidden="true">
@@ -527,7 +567,29 @@
         </div>
       </header>
 
-      <div id="sales-pillars-grid" class="sales-pillars-grid" aria-live="polite">
+      <div id="sales-pillars-availability-status" class="toolkit-availability-status" data-state="load" role="status" aria-live="polite">
+        <div class="availability-feedback">
+        <span class="availability-spinner" aria-hidden="true"></span>
+        <span id="sales-pillars-availability-message">Loading repository…</span>
+      </div>
+      <div class="availability-skeleton-grid is-repository" aria-hidden="true"><span class="availability-skeleton-card"><i></i><span><b></b><b></b></span></span><span class="availability-skeleton-card"><i></i><span><b></b><b></b></span></span><span class="availability-skeleton-card"><i></i><span><b></b><b></b></span></span></div>
+        <button id="sales-pillars-availability-retry" class="toolkit-availability-retry" type="button" hidden>Try again</button>
+      </div>
+      <div id="sales-pillars-coming-soon" class="toolkit-coming-soon" role="status" hidden>
+        <span class="toolkit-coming-soon-icon" aria-hidden="true">
+          <svg width="36" height="36" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="5" y="7" width="19" height="22" rx="3"/>
+            <path d="M9 12h11M9 17h7M9 22h5" opacity=".85"/>
+            <path d="M24 2l1.6 4.4L30 8l-4.4 1.6L24 14l-1.6-4.4L18 8l4.4-1.6L24 2Z" fill="#fff"/>
+          </svg>
+        </span>
+        <div class="toolkit-coming-soon-copy">
+          <p class="toolkit-coming-soon-kicker">KNOWLEDGE ENABLEMENT</p>
+          <h3>Coming soon!</h3>
+          <p class="toolkit-coming-soon-description">Industry-specific knowledge, insights, and references to support your sales opportunities.</p>
+        </div>
+      </div>
+      <div id="sales-pillars-grid" class="sales-pillars-grid" aria-live="polite" hidden>
         <button
           class="sales-pillar-card"
           type="button"
@@ -748,106 +810,6 @@
     </article>
   </section>
 
-  <!-- =======================================================
-       QUICK ACCESS
-  ======================================================== -->
-  <section
-    class="opportunities-quick-access opportunities-panel"
-    aria-labelledby="opportunities-quick-access-title"
-  >
-    <header class="opportunities-quick-access-header">
-      <div class="opportunities-quick-access-title-group">
-        <span class="quick-access-bolt" aria-hidden="true">ϟ</span>
-        <h2 id="opportunities-quick-access-title">Quick Access</h2>
-        <p>Jump to frequently used resources.</p>
-      </div>
-    </header>
-
-    <div id="opportunities-quick-access-grid" class="opportunities-quick-access-grid" aria-live="polite">
-
-      <button type="button" class="opportunities-quick-card is-blue"
-              data-opportunities-action="account-plans">
-        <span class="opportunities-quick-icon" aria-hidden="true">
-          <svg width="25" height="25" viewBox="0 0 24 24" fill="none"
-               stroke="currentColor" stroke-width="1.9">
-            <circle cx="12" cy="8" r="4"/>
-            <path d="M5 21c0-4 2.7-6 7-6s7 2 7 6"/>
-          </svg>
-        </span>
-        <span>Account Plans</span>
-        <span class="opportunities-quick-arrow" aria-hidden="true">›</span>
-      </button>
-
-      <button type="button" class="opportunities-quick-card is-blue"
-              data-opportunities-action="key-contacts">
-        <span class="opportunities-quick-icon" aria-hidden="true">
-          <svg width="25" height="25" viewBox="0 0 24 24" fill="none"
-               stroke="currentColor" stroke-width="1.8">
-            <circle cx="9" cy="8" r="3"/>
-            <circle cx="17" cy="9" r="2"/>
-            <path d="M3 20c0-3.4 2.3-5.5 6-5.5s6 2.1 6 5.5M14 15c3.4-.4 5.5 1.4 5.5 4"/>
-          </svg>
-        </span>
-        <span>Key Contacts</span>
-        <span class="opportunities-quick-arrow" aria-hidden="true">›</span>
-      </button>
-
-      <button type="button" class="opportunities-quick-card is-blue"
-              data-opportunities-action="competitors">
-        <span class="opportunities-quick-icon" aria-hidden="true">
-          <svg width="25" height="25" viewBox="0 0 24 24" fill="none"
-               stroke="currentColor" stroke-width="1.9">
-            <path d="M4 20V11M10 20V5M16 20v-7M22 20V8"/>
-          </svg>
-        </span>
-        <span>Competitors</span>
-        <span class="opportunities-quick-arrow" aria-hidden="true">›</span>
-      </button>
-
-      <button type="button" class="opportunities-quick-card is-blue"
-              data-opportunities-action="products-solutions">
-        <span class="opportunities-quick-icon" aria-hidden="true">
-          <svg width="25" height="25" viewBox="0 0 24 24" fill="none"
-               stroke="currentColor" stroke-width="1.8"
-               stroke-linecap="round" stroke-linejoin="round">
-            <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/>
-            <path d="m4 7.5 8 4.5 8-4.5M12 12v9"/>
-          </svg>
-        </span>
-        <span>Products &amp; Solutions</span>
-        <span class="opportunities-quick-arrow" aria-hidden="true">›</span>
-      </button>
-
-      <button type="button" class="opportunities-quick-card is-blue"
-              data-opportunities-action="case-studies">
-        <span class="opportunities-quick-icon" aria-hidden="true">
-          <svg width="25" height="25" viewBox="0 0 24 24" fill="none"
-               stroke="currentColor" stroke-width="1.8">
-            <path d="M6 2h9l4 4v16H6z"/>
-            <path d="M14 2v5h5M9 12h7M9 16h7"/>
-          </svg>
-        </span>
-        <span>Case<br>Studies</span>
-        <span class="opportunities-quick-arrow" aria-hidden="true">›</span>
-      </button>
-
-      <button type="button" class="opportunities-quick-card is-purple"
-              data-opportunities-action="partner-ecosystem">
-        <span class="opportunities-quick-icon" aria-hidden="true">
-          <svg width="25" height="25" viewBox="0 0 24 24" fill="none"
-               stroke="currentColor" stroke-width="1.8"
-               stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="5" cy="12" r="2"/>
-            <circle cx="18" cy="5" r="2"/>
-            <circle cx="18" cy="19" r="2"/>
-            <path d="m7 11 9-5M7 13l9 5"/>
-          </svg>
-        </span>
-        <span>Partner Ecosystem</span>
-        <span class="opportunities-quick-arrow" aria-hidden="true">›</span>
-      </button>
-    </div>
-  </section>
 
 
 

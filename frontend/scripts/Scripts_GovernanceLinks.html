@@ -65,7 +65,187 @@
       links: GOVERNANCE_LINKS
     });
 
+  const availabilitySections = [
+    { instances: new WeakMap(), prefix: 'governance-frameworks', grid: 'governance-frameworks-grid', name: 'frameworks and guidelines', resultKey: 'frameworks',
+      write: function (runner, next) { runner.saveGovernanceFrameworksSetting(next); } }
+  ];
+
+  // Coalesce concurrent availability reads. A retry starts a fresh request; late
+  // responses are ignored. No browser storage or guessed availability is used.
+  const availabilityReads = new WeakMap();
+  function readAvailability(pageRoot, callback) {
+    const existing = availabilityReads.get(pageRoot);
+    if (existing) { existing.callbacks.push(callback); return; }
+    const request = { callbacks: [callback], timer: null };
+    availabilityReads.set(pageRoot, request);
+    function finish(result, reason) {
+      if (availabilityReads.get(pageRoot) !== request) return;
+      availabilityReads.delete(pageRoot);
+      window.clearTimeout(request.timer);
+      request.callbacks.forEach(function (fn) { fn(result, reason); });
+    }
+    request.timer = window.setTimeout(function () { finish(null, 'timeout'); }, 20000);
+    try {
+      google.script.run.withSuccessHandler(function (result) {
+        finish(result && result.ok === true ? result : null);
+      }).withFailureHandler(function (err) {
+        console.warn('[Nexus availability] Read failed', err);
+        finish(null);
+      }).getGovernanceAvailabilitySettings();
+    } catch (err) { finish(null); }
+  }
+
+  function initializeSectionAvailability(pageRoot, config) {
+    if (config.instances.has(pageRoot)) return;
+    const grid = pageRoot.querySelector('#' + config.grid);
+    const soon = pageRoot.querySelector('#' + config.prefix + '-coming-soon');
+    const admin = pageRoot.querySelector('#' + config.prefix + '-availability-admin');
+    const toggle = pageRoot.querySelector('#' + config.prefix + '-availability-toggle');
+    const label = pageRoot.querySelector('#' + config.prefix + '-availability-label');
+    const status = pageRoot.querySelector('#' + config.prefix + '-availability-status');
+    const message = pageRoot.querySelector('#' + config.prefix + '-availability-message');
+    const retry = pageRoot.querySelector('#' + config.prefix + '-availability-retry');
+    if (!grid || !soon || !admin || !toggle || !label || !status || !message || !retry) return;
+    let active = null;
+    let pending = null;
+    let error = '';
+    let requestId = 0;
+
+    function isAdmin() {
+      // Use the same admin predicate as Overview's Edit Labels and managed links.
+      const managed = window.NexusManagedLinks;
+      if (managed && typeof managed.isCurrentUserAdmin === 'function') {
+        return managed.isCurrentUserAdmin() === true;
+      }
+      const view = window.NexusAdminView;
+      return !!(view && typeof view.getActualRole === 'function' &&
+        typeof view.getEffectiveRole === 'function' &&
+        view.getActualRole() === 'admin' && view.getEffectiveRole() === 'admin');
+    }
+
+    function paint() {
+      const adminMode = isAdmin();
+      if (admin.hidden === adminMode) admin.hidden = !adminMode;
+      toggle.disabled = !adminMode || pending !== null || active === null;
+      toggle.setAttribute('aria-checked', String(active === true));
+      toggle.setAttribute('aria-busy', String(pending !== null));
+      toggle.dataset.state = pending || (error ? 'error' : 'ready');
+      status.dataset.state = pending || (error ? 'error' : 'ready');
+      label.textContent = pending === 'save' ? 'Saving…' : active === null ? (error ? 'Unavailable' : 'Loading…') : active ? 'Active' : 'Inactive';
+      grid.hidden = active !== true;
+      soon.hidden = active !== false;
+      status.hidden = !error && pending === null;
+      message.textContent = error || (pending === 'save' ? 'Saving ' + config.name + ' availability…' : 'Loading ' + config.name + '…');
+      retry.hidden = !error || pending !== null;
+    }
+
+    function runnerAvailable() {
+      return typeof google !== 'undefined' && google.script && google.script.run;
+    }
+
+    function fail(id, text) {
+      if (id !== requestId) return;
+      // If the write outcome is uncertain, reread before allowing another write.
+      pending = null;
+      active = null;
+      error = text;
+      paint();
+    }
+
+    function accept(id, result, errorText) {
+      if (id !== requestId) return;
+      if (!result || result.ok !== true || typeof result.active !== 'boolean') {
+        fail(id, errorText);
+        return;
+      }
+      pending = null;
+      active = result.active;
+      error = '';
+      paint();
+    }
+
+    function load() {
+      if (pending !== null) return;
+      const id = ++requestId;
+      pending = 'load';
+      active = null;
+      error = '';
+      paint();
+      const failure = 'Could not check ' + config.name + ' availability. Please try again.';
+      if (!runnerAvailable()) { fail(id, failure); return; }
+      readAvailability(pageRoot, function (result, reason) {
+        if (reason === 'timeout') {
+          fail(id, 'Loading ' + config.name + ' took too long. Please try again.');
+          return;
+        }
+        accept(id, result && result[config.resultKey], failure);
+      });
+    }
+
+    function save() {
+      if (!isAdmin() || pending !== null || active === null) return;
+      const next = !active;
+      const id = ++requestId;
+      pending = 'save';
+      error = '';
+      paint();
+      const failure = 'Could not confirm the update. Try again to reload the saved setting.';
+      if (!runnerAvailable()) { fail(id, failure); return; }
+      try {
+        const runner = google.script.run.withSuccessHandler(function (result) {
+          accept(id, result, failure);
+        }).withFailureHandler(function (err) {
+          console.warn('[Nexus ' + config.prefix + '] Save failed', err);
+          fail(id, failure);
+        });
+        config.write(runner, next);
+      } catch (err) {
+        fail(id, failure);
+      }
+    }
+
+    toggle.addEventListener('click', save);
+    retry.addEventListener('click', function () {
+      availabilitySections.forEach(function (section) {
+        const instance = section.instances.get(pageRoot);
+        if (instance) instance.retry();
+      });
+    });
+    document.addEventListener('nexus:viewmodechange', paint);
+    window.addEventListener('nexus:viewmodechange', paint);
+    // Account details arrive asynchronously. Follow the shell's published role
+    // attributes even if an event was missed or the cached route is reopened.
+    if (typeof MutationObserver !== 'undefined') {
+      const roleObserver = new MutationObserver(paint);
+      const app = document.getElementById('nexus-app');
+      const profile = document.querySelector('[data-user-profile]');
+      const nav = document.getElementById('nexus-nav-header');
+      const roleAttributes = ['data-current-user-role', 'data-current-user-actual-role',
+        'data-current-user-effective-role', 'data-current-user-view-mode',
+        'data-previewing-as-user', 'data-user-role', 'class'];
+      [app, profile, nav].filter(Boolean).forEach(function (node) {
+        roleObserver.observe(node, { attributes: true, attributeFilter: roleAttributes });
+      });
+    }
+    // SPA routes are cached. Re-read on each return, not just the first visit.
+    // Observe only the wrapper's visibility; grid rendering may replace its children.
+    const route = pageRoot.closest('[data-page-route="governance"]');
+    if (route && typeof MutationObserver !== 'undefined') {
+      const observer = new MutationObserver(function () {
+        if (!route.hidden) { paint(); load(); }
+      });
+      observer.observe(route, { attributes: true, attributeFilter: ['hidden'] });
+    }
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden && (!route || !route.hidden)) { paint(); load(); }
+    });
+    config.instances.set(pageRoot, { load: load, retry: function () { if (error) load(); } });
+    load();
+  }
+
   function initialize(pageRoot) {
+    if (!pageRoot) return;
+    availabilitySections.forEach(function (config) { initializeSectionAvailability(pageRoot, config); });
     if (
       !pageRoot ||
       !window.NexusManagedLinks

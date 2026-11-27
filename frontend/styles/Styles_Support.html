@@ -1809,75 +1809,42 @@
 
 
 
-/* =========================================================
-   NOVARE NEXUS — SUPPORT CENTER SIMPLIFICATION + CONTACT FORM
-   Keep Ask NOSCA and Contact Support; FAQ and System Health
-   sections have been removed from the source markup.
-========================================================= */
+/* Inline Support Center — no modal overlay or focus trap. */
 .support-page .support-options-grid {
-  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  gap: 14px !important;
+  grid-template-columns: minmax(0, 1fr) !important;
 }
-.support-page .support-option-card { min-height: 138px !important; }
-.support-page .support-content-grid { grid-template-columns: minmax(0, 1fr) !important; }
-.support-page .support-links { width: 100%; }
-@media (max-width: 767px) {
-  .support-page .support-options-grid { grid-template-columns: minmax(0, 1fr) !important; }
-  .support-page .support-option-card { min-height: 110px !important; }
+.support-page .support-option-card { min-height: 110px !important; }
+.support-page { padding-bottom: 36px; }
+.support-page .nexus-support-inline-panel [hidden] { display: none !important; }
+.support-page .nexus-support-inline-panel {
+  box-sizing: border-box; width: 100%; max-width: 1700px;
+  margin: 18px auto 0; overflow: hidden;
+  border: 1px solid #d9e7f8; border-radius: 20px; background: #fff;
+  box-shadow: 0 8px 28px rgba(4, 33, 85, .07);
+  scroll-margin-top: calc(var(--topbar-height, 64px) + 18px);
 }
-.support-page .nexus-support-modal[hidden],
-.support-page .nexus-support-modal [hidden] { display: none !important; }
-.support-page .nexus-support-modal {
-  position: fixed; inset: 0; z-index: 12000;
-  display: grid; place-items: center; padding: 22px;
-  isolation: isolate;
-}
-.support-page .nexus-support-modal-backdrop {
-  position: absolute; inset: 0; width: 100%; height: 100%;
-  border: 0; background: rgba(7, 23, 65, .63);
-  -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px);
-  cursor: default;
-}
-.support-page .nexus-support-modal-panel {
-  position: relative; z-index: 1; width: min(100%, 570px);
-  max-height: min(92dvh, 800px); overflow-y: auto;
-  border: 1px solid rgba(220, 236, 255, .94);
-  border-radius: 24px; background: #fff;
-  box-shadow: 0 28px 90px rgba(4, 33, 85, .28);
-  animation: nexusSupportAppear .2s ease-out;
-}
-@keyframes nexusSupportAppear {
-  from { opacity: .5; transform: translateY(14px) scale(.985); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-.support-page .nexus-support-modal-heading {
+.support-page .nexus-support-inline-heading {
   display: flex; align-items: center; gap: 15px; padding: 24px 26px 21px;
   background: linear-gradient(120deg,#f0f7ff,#f7fbff 65%,#e3f6ff);
   border-bottom: 1px solid #e0ecfb;
 }
-.support-page .nexus-support-modal-mark {
+.support-page .nexus-support-inline-mark {
   display: grid; place-items: center; width: 54px; height: 54px;
   flex: 0 0 54px; border-radius: 16px; color: white;
   background: linear-gradient(145deg,#1576fa,#0753d9);
   box-shadow: 0 10px 23px rgba(16, 98, 231, .23);
 }
-.support-page .nexus-support-modal-mark svg { width: 29px; height: 29px; }
-.support-page .nexus-support-modal-heading-text { min-width: 0; flex: 1; }
-.support-page .nexus-support-modal-eyebrow {
+.support-page .nexus-support-inline-mark svg { width: 29px; height: 29px; }
+.support-page .nexus-support-inline-heading-text { min-width: 0; flex: 1; }
+.support-page .nexus-support-inline-eyebrow {
   margin: 0 0 6px; font-size: .64rem; font-weight: 850; letter-spacing: .14em;
   color: #3c78bf;
 }
-.support-page .nexus-support-modal-heading h2 {
+.support-page .nexus-support-inline-heading h2 {
   margin: 0; color: #0a2868; font-size: 1.58rem; font-weight: 870; line-height: 1.1;
 }
-.support-page .nexus-support-modal-x {
-  width: 36px; height: 36px; display: grid; place-items: center;
-  flex: 0 0 36px; border: 1px solid #d8e6fa; border-radius: 11px;
-  background: rgba(255,255,255,.75); color: #6e83a8; cursor: pointer;
-}
-.support-page .nexus-support-modal-x:hover { background: #eaf3ff; color: #1257c9; }
-.support-page .nexus-support-modal-body { padding: 25px 28px 28px; }
-.support-page .nexus-support-modal-intro {
+.support-page .nexus-support-inline-body { padding: 25px 28px 28px; }
+.support-page .nexus-support-inline-intro {
   margin: 0 0 22px; color: #536b92; line-height: 1.55; font-size: .91rem;
 }
 .support-page .nexus-support-account {
@@ -1928,7 +1895,7 @@
   border-radius: 10px; border: 1px solid #ffd6d6;
   background: #fff4f4; color: #a62d40; font-size: .82rem;
 }
-.support-page .nexus-support-modal-actions {
+.support-page .nexus-support-inline-actions {
   display: flex; justify-content: flex-end; gap: 12px;
   border-top: 1px solid #e6edf8; margin-top: 24px; padding-top: 22px;
 }
@@ -1970,20 +1937,29 @@
 }
 .support-page .nexus-support-receipt span { color: #6d81a1; }
 .support-page .nexus-support-receipt strong { color: #164994; overflow-wrap: anywhere; }
-.support-page .nexus-support-done { width: 100%; }
+.support-page .nexus-support-done { width: auto; }
+.support-page .nexus-support-success { max-width: 640px; margin: 0 auto; }
+.support-page .nexus-support-account { flex-wrap: wrap; }
+.support-page #support-contact-counter { white-space: nowrap; }
+.support-page #support-contact-message { min-height: 170px; }
+.support-page .nexus-support-cancel:disabled { opacity: .5; cursor: not-allowed; }
+.support-page .nexus-support-submit.is-loading .nexus-support-submit-icon { animation: none; }
+.support-page .nexus-support-submit.is-loading::before { content: ""; width: 16px; height: 16px; border: 2px solid #ffffff66; border-top-color: #fff; border-radius: 50%; animation: supportSendSpin .8s linear infinite; }
+.support-page .nexus-support-submit.is-loading .nexus-support-submit-icon { display: none; }
+@keyframes supportSendSpin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .support-page .nexus-support-submit.is-loading::before { animation: none; } }
 @media (max-width: 580px) {
-  .support-page .nexus-support-modal { padding: 12px; }
-  .support-page .nexus-support-modal-panel { border-radius: 19px; max-height: 94dvh; }
-  .support-page .nexus-support-modal-heading { padding: 19px 18px; gap: 10px; }
-  .support-page .nexus-support-modal-mark { width: 45px; height: 45px; flex-basis: 45px; }
-  .support-page .nexus-support-modal-heading h2 { font-size: 1.28rem; }
-  .support-page .nexus-support-modal-body { padding: 21px 18px; }
-  .support-page .nexus-support-account-verified { display: none; }
-  .support-page .nexus-support-modal-actions > * { flex: 1; }
+  .support-page .nexus-support-inline-panel { border-radius: 16px; }
+  .support-page .nexus-support-inline-heading { padding: 19px 18px; gap: 10px; }
+  .support-page .nexus-support-inline-mark { width: 45px; height: 45px; flex-basis: 45px; }
+  .support-page .nexus-support-inline-heading h2 { font-size: 1.28rem; }
+  .support-page .nexus-support-inline-body { padding: 21px 18px; }
+  .support-page .nexus-support-account-copy { flex: 1 1 130px; }
+  .support-page .nexus-support-message-bottom { flex-wrap: wrap; }
+  .support-page { padding-bottom: 24px; }
+  .support-page .nexus-support-inline-actions > * { flex: 1; }
   .support-page .nexus-support-message-bottom { font-size: .67rem; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .support-page .nexus-support-modal-panel { animation: none; }
-}
+
 
 </style>

@@ -269,6 +269,15 @@
     class="program-insights-panel programs-panel"
     aria-labelledby="program-insights-title"
   >
+      <div class="toolkit-availability-admin" id="program-insights-availability-admin" hidden>
+        <span class="toolkit-availability-caption">Market insights availability</span>
+        <button type="button" id="program-insights-availability-toggle" class="toolkit-availability-toggle"
+                role="switch" aria-label="Market Insights & Battlecards availability" aria-checked="false"
+                aria-controls="program-insights-grid program-insights-coming-soon" data-state="load" disabled>
+          <span class="toolkit-availability-track" aria-hidden="true"><span></span></span>
+          <span id="program-insights-availability-label">Loading…</span>
+        </button>
+      </div>
     <header class="programs-panel-header">
       <div class="programs-panel-title-group">
         <span class="programs-panel-icon is-insights" aria-hidden="true">
@@ -287,10 +296,33 @@
       </div>
     </header>
 
+      <div id="program-insights-availability-status" class="toolkit-availability-status" data-state="load" role="status" aria-live="polite">
+        <div class="availability-feedback">
+        <span class="availability-spinner" aria-hidden="true"></span>
+        <span id="program-insights-availability-message">Loading market insights…</span>
+      </div>
+      <div class="availability-skeleton-grid is-insights" aria-hidden="true"><span class="availability-skeleton-card"><i></i><span><b></b><b></b></span></span><span class="availability-skeleton-card"><i></i><span><b></b><b></b></span></span><span class="availability-skeleton-card"><i></i><span><b></b><b></b></span></span><span class="availability-skeleton-card"><i></i><span><b></b><b></b></span></span><span class="availability-skeleton-card"><i></i><span><b></b><b></b></span></span></div>
+        <button id="program-insights-availability-retry" class="toolkit-availability-retry" type="button" hidden>Try again</button>
+      </div>
+      <div id="program-insights-coming-soon" class="toolkit-coming-soon" role="status" hidden>
+        <span class="toolkit-coming-soon-icon" aria-hidden="true">
+          <svg width="36" height="36" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="5" y="7" width="19" height="22" rx="3"/>
+            <path d="M9 12h11M9 17h7M9 22h5" opacity=".85"/>
+            <path d="M24 2l1.6 4.4L30 8l-4.4 1.6L24 14l-1.6-4.4L18 8l4.4-1.6L24 2Z" fill="#fff"/>
+          </svg>
+        </span>
+        <div class="toolkit-coming-soon-copy">
+          <p class="toolkit-coming-soon-kicker">MARKET INTELLIGENCE</p>
+          <h3>Coming soon!</h3>
+          <p class="toolkit-coming-soon-description">Market insights, opportunity signals, and battlecards to help you position solutions and win in the market.</p>
+        </div>
+      </div>
     <div
       id="program-insights-grid"
       class="program-insights-grid"
       aria-live="polite"
+      hidden
     >
 
       <!-- Market & Industry Insights -->
@@ -568,138 +600,6 @@
   </section>
 
 
-  <!-- =======================================================
-       QUICK ACCESS
-  ======================================================== -->
-  <section
-    class="programs-quick-access programs-panel"
-    aria-labelledby="programs-quick-access-title"
-  >
-    <header class="programs-quick-access-header">
-      <div class="programs-quick-access-title-group">
-        <span class="programs-quick-bolt" aria-hidden="true">ϟ</span>
-
-        <div class="programs-quick-access-copy">
-          <h2 id="programs-quick-access-title">Quick Access</h2>
-          <p>Jump to commonly used resources.</p>
-        </div>
-      </div>
-    </header>
-
-    <div
-      id="programs-quick-access-grid"
-      class="programs-quick-access-grid"
-      aria-live="polite"
-    >
-      <button
-        type="button"
-        class="programs-quick-card"
-        data-programs-action="account-plans"
-        aria-label="Open Account Plans"
-      >
-        <span class="programs-quick-icon" aria-hidden="true">
-          <svg width="25" height="25" viewBox="0 0 24 24" fill="none"
-               stroke="currentColor" stroke-width="1.9">
-            <path d="M6 3h9l3 3v15H6z"/>
-            <path d="M14 3v4h4M9 12h6M9 16h6"/>
-          </svg>
-        </span>
-        <span>Account Plans</span>
-        <span class="programs-quick-arrow" aria-hidden="true">→</span>
-      </button>
-
-      <button
-        type="button"
-        class="programs-quick-card"
-        data-programs-action="key-contacts"
-        aria-label="Open Key Contacts"
-      >
-        <span class="programs-quick-icon" aria-hidden="true">
-          <svg width="25" height="25" viewBox="0 0 24 24" fill="none"
-               stroke="currentColor" stroke-width="1.9"
-               stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="9" cy="8" r="3"/>
-            <circle cx="17" cy="9" r="2"/>
-            <path d="M3 20c0-3.4 2.3-5.5 6-5.5s6 2.1 6 5.5M14 15c3.4-.4 5.5 1.4 5.5 4"/>
-          </svg>
-        </span>
-        <span>Key Contacts</span>
-        <span class="programs-quick-arrow" aria-hidden="true">→</span>
-      </button>
-
-      <button
-        type="button"
-        class="programs-quick-card"
-        data-programs-action="competitors"
-        aria-label="Open Competitors"
-      >
-        <span class="programs-quick-icon" aria-hidden="true">
-          <svg width="25" height="25" viewBox="0 0 24 24" fill="none"
-               stroke="currentColor" stroke-width="1.9">
-            <path d="M8 4h8v4c0 4-2 6-4 7-2-1-4-3-4-7z"/>
-            <path d="M8 6H4c0 3 1 5 4 5M16 6h4c0 3-1 5-4 5M12 15v4M9 21h6"/>
-          </svg>
-        </span>
-        <span>Competitors</span>
-        <span class="programs-quick-arrow" aria-hidden="true">→</span>
-      </button>
-
-      <button
-        type="button"
-        class="programs-quick-card"
-        data-programs-action="products-solutions"
-        aria-label="Open Products and Solutions"
-      >
-        <span class="programs-quick-icon" aria-hidden="true">
-          <svg width="25" height="25" viewBox="0 0 24 24" fill="none"
-               stroke="currentColor" stroke-width="1.9"
-               stroke-linecap="round" stroke-linejoin="round">
-            <path d="m12 3 8 4.5v9L12 21l-8-4.5v-9z"/>
-            <path d="m4 7.5 8 4.5 8-4.5M12 12v9"/>
-          </svg>
-        </span>
-        <span>Products &amp; Solutions</span>
-        <span class="programs-quick-arrow" aria-hidden="true">→</span>
-      </button>
-
-      <button
-        type="button"
-        class="programs-quick-card"
-        data-programs-action="case-studies"
-        aria-label="Open Case Studies"
-      >
-        <span class="programs-quick-icon" aria-hidden="true">
-          <svg width="25" height="25" viewBox="0 0 24 24" fill="none"
-               stroke="currentColor" stroke-width="1.9">
-            <path d="M6 3h9l3 3v15H6z"/>
-            <path d="M14 3v4h4M9 12h6M9 16h6"/>
-          </svg>
-        </span>
-        <span>Case Studies</span>
-        <span class="programs-quick-arrow" aria-hidden="true">→</span>
-      </button>
-
-      <button
-        type="button"
-        class="programs-quick-card is-purple"
-        data-programs-action="partner-ecosystem"
-        aria-label="Open Partner Ecosystem"
-      >
-        <span class="programs-quick-icon" aria-hidden="true">
-          <svg width="25" height="25" viewBox="0 0 24 24" fill="none"
-               stroke="currentColor" stroke-width="1.9"
-               stroke-linecap="round">
-            <circle cx="5" cy="12" r="2"/>
-            <circle cx="18" cy="5" r="2"/>
-            <circle cx="18" cy="19" r="2"/>
-            <path d="m7 11 9-5M7 13l9 5"/>
-          </svg>
-        </span>
-        <span>Partner Ecosystem</span>
-        <span class="programs-quick-arrow" aria-hidden="true">→</span>
-      </button>
-    </div>
-  </section>
 
 
 

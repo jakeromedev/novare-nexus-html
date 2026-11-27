@@ -1859,4 +1859,230 @@
     }
 
 
+/* Solutioning Toolkit availability — admin control and inactive state. */
+.tools-page .tools-toolkit #tools-toolkit-grid[hidden],
+.tools-page .tools-toolkit .toolkit-availability-admin[hidden],
+.tools-page .tools-toolkit .toolkit-availability-status[hidden],
+.tools-page .tools-toolkit .toolkit-availability-retry[hidden],
+.tools-page .tools-toolkit .toolkit-coming-soon[hidden],
+.tools-page .tools-stack #tools-stack-grid[hidden],
+.tools-page .tools-stack .toolkit-availability-admin[hidden],
+.tools-page .tools-stack .toolkit-availability-status[hidden],
+.tools-page .tools-stack .toolkit-availability-retry[hidden],
+.tools-page .tools-stack .toolkit-coming-soon[hidden] {
+  display: none !important;
+}
+.tools-page .tools-toolkit > .toolkit-availability-admin:not([hidden]),
+.tools-page .tools-stack > .toolkit-availability-admin:not([hidden]) {
+  display: flex !important; position: relative; z-index: 3;
+  align-items: center; justify-content: space-between; flex-wrap: wrap;
+  gap: 8px 12px; padding: 8px 12px; margin: 0 0 12px;
+  border: 1px solid #d7e3f0; border-radius: 12px; background: #f5f9ff;
+  color: #47617e; pointer-events: auto;
+}
+.tools-page .toolkit-availability-caption {
+  font-size: .78rem; font-weight: 600;
+}
+.tools-page .toolkit-availability-toggle {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 38px; min-width: 126px; padding: 6px 12px;
+  border: 1px solid #d7e3f0; border-radius: 12px; background: #fff;
+  color: #40556e; font: inherit; font-size: .8rem; font-weight: 700;
+  cursor: pointer;
+}
+.tools-page .toolkit-availability-toggle[aria-checked="true"] {
+  color: #0f766e; border-color: #a9dfd5; background: #f0fdfa;
+}
+.tools-page .toolkit-availability-toggle:disabled { opacity: .65; cursor: wait; }
+.tools-page .toolkit-availability-toggle:focus-visible,
+.tools-page .toolkit-availability-retry:focus-visible {
+  outline: 2px solid #2563eb; outline-offset: 3px;
+}
+.tools-page .toolkit-availability-track {
+  display: inline-flex; align-items: center; flex-shrink: 0;
+  width: 34px; height: 20px; padding: 3px; border-radius: 999px;
+  box-sizing: border-box; background: #94a3b8; transition: background .18s ease;
+}
+.tools-page .toolkit-availability-track > span {
+  width: 14px; height: 14px; border-radius: 50%; background: white;
+  box-shadow: 0 1px 3px rgb(15 23 42 / 20%); transition: transform .18s ease;
+}
+.tools-page .toolkit-availability-toggle[aria-checked="true"] .toolkit-availability-track { background: #0f766e; }
+.tools-page .toolkit-availability-toggle[aria-checked="true"] .toolkit-availability-track > span { transform: translateX(14px); }
+.tools-page .toolkit-availability-status {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: center;
+  gap: 8px 12px; padding: 14px; font-size: .82rem; color: #526982; text-align: center;
+}
+.tools-page .toolkit-availability-retry {
+  font: inherit; font-weight: 700; color: #1746a0; cursor: pointer;
+  background: #fff; border: 1px solid #ccdcef; border-radius: 8px; padding: 6px 10px;
+}
+/* Inactive toolkit — calm, luminous empty state. Decorative layers never capture input. */
+.tools-page .toolkit-coming-soon {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 17px;
+  min-height: 230px;
+  padding: 30px 24px 34px;
+  box-sizing: border-box;
+  border: 1px solid #d3e3f5;
+  border-radius: 18px;
+  text-align: center;
+  background:
+    radial-gradient(ellipse at 50% 0%, #fff 0%, transparent 65%),
+    linear-gradient(120deg, #f4f8ff 0%, #fbfdff 47%, #eaf7fa 100%);
+  box-shadow: inset 0 1px 0 #fff;
+}
+.tools-page .toolkit-coming-soon::before,
+.tools-page .toolkit-coming-soon::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 50%;
+}
+.tools-page .toolkit-coming-soon::before {
+  width: 390px; height: 390px;
+  left: -170px; bottom: -295px;
+  background: radial-gradient(circle at 65% 30%, #cce7ff88, #e0edff22 70%);
+  border: 1px solid #bfd9f355;
+  box-shadow: 0 0 0 26px #dcecff44, 0 0 0 54px #e3eff833;
+}
+.tools-page .toolkit-coming-soon::after {
+  width: 340px; height: 340px;
+  right: -135px; top: -265px;
+  background: radial-gradient(circle at 30% 80%, #d0f0f388, #e1ecff33 72%);
+  border: 1px solid #d3e6f9;
+  box-shadow: 0 0 0 26px #cfe5f344, 0 0 0 54px #d9edf444;
+}
+.tools-page .toolkit-coming-soon-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 68px; height: 68px;
+  box-sizing: border-box;
+  border: 1px solid #fff;
+  border-radius: 21px;
+  background: linear-gradient(145deg, #f9fdff 4%, #dbeaff 58%, #cbeef3 100%);
+  color: #1953ae;
+  box-shadow: 0 9px 22px #1753a51c, inset 0 0 0 4px #ffffff66, 0 0 0 1px #c8def4;
+}
+.tools-page .toolkit-coming-soon-copy { max-width: 480px; min-width: 0; }
+.tools-page .toolkit-coming-soon-kicker {
+  margin: 0 0 7px;
+  color: #3463b1;
+  font-size: .64rem;
+  font-weight: 750;
+  line-height: 1.4;
+  letter-spacing: .17em;
+}
+.tools-page .toolkit-coming-soon h3 {
+  margin: 0;
+  color: #102e70;
+  font-size: clamp(1.45rem, 2.3vw, 2rem);
+  line-height: 1.16;
+  font-weight: 750;
+  letter-spacing: -.035em;
+}
+.tools-page .toolkit-coming-soon-description {
+  margin: 9px auto 0;
+  color: #506987;
+  font-size: .86rem;
+  line-height: 1.55;
+  max-width: 390px;
+}
+@media (max-width: 620px) {
+  .tools-page .toolkit-coming-soon {
+    gap: 13px;
+    min-height: 210px;
+    padding: 24px 16px 26px;
+    border-radius: 14px;
+  }
+  .tools-page .toolkit-coming-soon-icon { width: 58px; height: 58px; border-radius: 18px; }
+  .tools-page .toolkit-coming-soon-icon svg { width: 30px; height: 30px; }
+  .tools-page .toolkit-coming-soon-description { font-size: .78rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tools-page .toolkit-availability-track,
+  .tools-page .toolkit-availability-track > span { transition: none; }
+}
+
+/* Shared availability feedback: compact, non-interactive placeholders. */
+.tools-page .toolkit-availability-status {
+  display: flex; flex-direction: column; align-items: stretch; gap: 12px;
+  padding: 14px 16px 16px; margin: 10px 0 0;
+  border: 1px solid #dce8f6; border-radius: 16px;
+  background: linear-gradient(125deg,#f6f9ff,#fcfdff,#eff7fa);
+}
+.tools-page .availability-feedback {
+  display: flex; align-items: center; justify-content: center; gap: 9px;
+  min-height: 24px; color: #48658a; font-weight: 600;
+}
+.tools-page .availability-spinner {
+  box-sizing: border-box; display: inline-block; flex: 0 0 18px;
+  width: 18px; height: 18px; border: 2px solid #d8e6f8;
+  border-top-color: #2563eb; border-radius: 50%;
+  animation: tools-availability-spin .8s linear infinite;
+}
+.tools-page .availability-skeleton-grid {
+  display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 9px;
+  pointer-events: none; user-select: none;
+}
+.tools-page .availability-skeleton-grid.is-repository {
+  grid-template-columns: repeat(3,minmax(0,1fr));
+}
+.tools-page .availability-skeleton-card {
+  display: flex; align-items: center; gap: 11px; min-width: 0;
+  padding: 12px; border-radius: 12px; background: #fff;
+  border: 1px solid #e1eaf5;
+}
+.tools-page .availability-skeleton-card > i,
+.tools-page .availability-skeleton-card b {
+  display: block; border-radius: 6px;
+  background: linear-gradient(100deg,#e6edf7 25%,#f5f8fd 48%,#e6edf7 70%);
+  background-size: 240% 100%; animation: tools-availability-shimmer 1.6s ease-in-out infinite;
+}
+.tools-page .availability-skeleton-card > i { width: 34px; height: 34px; flex-shrink: 0; border-radius: 10px; }
+.tools-page .availability-skeleton-card > span { flex: 1; min-width: 0; display: grid; gap: 7px; }
+.tools-page .availability-skeleton-card b { width: 74%; height: 9px; }
+.tools-page .availability-skeleton-card b + b { width: 43%; height: 7px; }
+.tools-page .toolkit-availability-status:not([data-state="load"]) .availability-skeleton-grid,
+.tools-page .toolkit-availability-status[data-state="error"] .availability-spinner { display: none; }
+.tools-page .toolkit-availability-status[data-state="error"] { background: #f8faff; align-items: center; }
+.tools-page .toolkit-availability-status[data-state="save"] { padding: 8px 12px; }
+.tools-page .toolkit-availability-toggle[data-state="load"] .toolkit-availability-track,
+.tools-page .toolkit-availability-toggle[data-state="save"] .toolkit-availability-track {
+  width: 18px; height: 18px; padding: 0; border: 2px solid #d8e6f8;
+  border-top-color: #2563eb; border-radius: 50%; background: transparent;
+  animation: tools-availability-spin .8s linear infinite;
+}
+.tools-page .toolkit-availability-toggle[data-state="load"] .toolkit-availability-track > span,
+.tools-page .toolkit-availability-toggle[data-state="save"] .toolkit-availability-track > span { display: none; }
+@keyframes tools-availability-spin { to { transform: rotate(360deg); } }
+@keyframes tools-availability-shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@media(max-width: 560px) {
+  .tools-page .toolkit-availability-status { padding: 12px; }
+  .tools-page .availability-skeleton-grid,
+  .tools-page .availability-skeleton-grid.is-repository { grid-template-columns: minmax(0,1fr); }
+  .tools-page .availability-skeleton-grid.is-toolkit .availability-skeleton-card:nth-child(n+3) { display: none; }
+}
+@media(prefers-reduced-motion: reduce) {
+  .tools-page .availability-spinner,
+  .tools-page .availability-skeleton-card > i,
+  .tools-page .availability-skeleton-card b,
+  .tools-page .toolkit-availability-toggle[data-state] .toolkit-availability-track { animation: none; }
+}
+
+/* Match existing toolkit and stack panel padding and stacking. */
+.tools-page .tools-panel > .toolkit-availability-admin:not([hidden]) { z-index: 3 !important; margin: 0 0 12px; }
+.tools-page .tools-panel > .toolkit-availability-status,
+.tools-page .tools-panel > .toolkit-coming-soon { margin: 4px 0 0; }
+.tools-page .tools-panel > .toolkit-availability-status[data-state="save"] { margin-bottom: 10px; }
+
 </style>

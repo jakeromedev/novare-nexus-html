@@ -72,6 +72,15 @@
     class="tools-toolkit tools-panel"
     aria-labelledby="tools-toolkit-title"
   >
+    <div class="toolkit-availability-admin" id="tools-toolkit-availability-admin" hidden>
+      <span class="toolkit-availability-caption">Solutioning Toolkit availability</span>
+      <button type="button" id="tools-toolkit-availability-toggle" class="toolkit-availability-toggle"
+              role="switch" aria-label="Activate Solutioning Toolkit" aria-checked="false"
+              aria-controls="tools-toolkit-grid tools-toolkit-coming-soon" disabled>
+        <span class="toolkit-availability-track" aria-hidden="true"><span></span></span>
+        <span id="tools-toolkit-availability-label">Loading…</span>
+      </button>
+    </div>
     <header class="tools-panel-header">
       <div class="tools-panel-title-group">
         <span class="tools-panel-icon is-blue" aria-hidden="true">
@@ -96,10 +105,33 @@
       </div>
     </header>
 
+    <div id="tools-toolkit-availability-status" class="toolkit-availability-status" data-state="load" role="status" aria-live="polite">
+      <div class="availability-feedback">
+        <span class="availability-spinner" aria-hidden="true"></span>
+        <span id="tools-toolkit-availability-message">Loading solutioning toolkit…</span>
+      </div>
+      <div class="availability-skeleton-grid is-toolkit" aria-hidden="true"><span class="availability-skeleton-card"><i></i><span><b></b><b></b></span></span><span class="availability-skeleton-card"><i></i><span><b></b><b></b></span></span><span class="availability-skeleton-card"><i></i><span><b></b><b></b></span></span><span class="availability-skeleton-card"><i></i><span><b></b><b></b></span></span></div>
+      <button id="tools-toolkit-availability-retry" class="toolkit-availability-retry" type="button" hidden>Try again</button>
+    </div>
+    <div id="tools-toolkit-coming-soon" class="toolkit-coming-soon" role="status" hidden>
+      <span class="toolkit-coming-soon-icon" aria-hidden="true">
+        <svg width="36" height="36" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="5" y="7" width="19" height="22" rx="3"/>
+          <path d="M9 12h11M9 17h7M9 22h5" opacity=".85"/>
+          <path d="M24 2l1.6 4.4L30 8l-4.4 1.6L24 14l-1.6-4.4L18 8l4.4-1.6L24 2Z" fill="#fff"/>
+        </svg>
+      </span>
+      <div class="toolkit-coming-soon-copy">
+        <p class="toolkit-coming-soon-kicker">PRESALES ENABLEMENT</p>
+        <h3>Coming soon!</h3>
+        <p class="toolkit-coming-soon-description">A curated collection of frameworks, templates, and resources to support your next solution.</p>
+      </div>
+    </div>
     <div
       id="tools-toolkit-grid"
       class="tools-toolkit-grid"
       aria-live="polite"
+      hidden
     >
       <button
         class="tools-template-card is-blue"
@@ -247,6 +279,15 @@
     class="tools-stack tools-panel"
     aria-labelledby="tools-stack-title"
   >
+    <div class="toolkit-availability-admin" id="tools-stack-availability-admin" hidden>
+      <span class="toolkit-availability-caption">Connected Digital Stack availability</span>
+      <button type="button" id="tools-stack-availability-toggle" class="toolkit-availability-toggle"
+              role="switch" aria-label="Activate Connected Digital Stack" aria-checked="false"
+              aria-controls="tools-stack-grid tools-stack-coming-soon" disabled>
+        <span class="toolkit-availability-track" aria-hidden="true"><span></span></span>
+        <span id="tools-stack-availability-label">Loading…</span>
+      </button>
+    </div>
     <header class="tools-panel-header is-stack">
       <div class="tools-panel-title-group">
         <span class="tools-panel-icon is-blue" aria-hidden="true">
@@ -265,10 +306,33 @@
       </div>
     </header>
 
+    <div id="tools-stack-availability-status" class="toolkit-availability-status" data-state="load" role="status" aria-live="polite">
+      <div class="availability-feedback">
+        <span class="availability-spinner" aria-hidden="true"></span>
+        <span id="tools-stack-availability-message">Loading connected digital stack…</span>
+      </div>
+      <div class="availability-skeleton-grid is-repository" aria-hidden="true"><span class="availability-skeleton-card"><i></i><span><b></b><b></b></span></span><span class="availability-skeleton-card"><i></i><span><b></b><b></b></span></span><span class="availability-skeleton-card"><i></i><span><b></b><b></b></span></span></div>
+      <button id="tools-stack-availability-retry" class="toolkit-availability-retry" type="button" hidden>Try again</button>
+    </div>
+    <div id="tools-stack-coming-soon" class="toolkit-coming-soon" role="status" hidden>
+      <span class="toolkit-coming-soon-icon" aria-hidden="true">
+        <svg width="36" height="36" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="5" y="7" width="19" height="22" rx="3"/>
+          <path d="M9 12h11M9 17h7M9 22h5" opacity=".85"/>
+          <path d="M24 2l1.6 4.4L30 8l-4.4 1.6L24 14l-1.6-4.4L18 8l4.4-1.6L24 2Z" fill="#fff"/>
+        </svg>
+      </span>
+      <div class="toolkit-coming-soon-copy">
+        <p class="toolkit-coming-soon-kicker">CONNECTED WORKSPACE</p>
+        <h3>Coming soon!</h3>
+        <p class="toolkit-coming-soon-description">Integrated tools to help you collaborate, create, and deliver.</p>
+      </div>
+    </div>
     <div
       id="tools-stack-grid"
       class="tools-stack-grid"
       aria-live="polite"
+      hidden
     >
       <!-- Deal Management -->
       <article

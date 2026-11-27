@@ -76,6 +76,10 @@
         </div>
         <p class="offerings-matrix-toolbar-caption">A capability matrix for end-to-end solutions, from strategy to build to run.</p>
         <div class="offerings-matrix-controls" role="group" aria-label="Offering matrix controls">
+          <button type="button" class="offerings-matrix-next-link" data-offerings-action="novare-next" aria-label="Open Novare Next">
+            <span>Novare Next</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 5h6v6m0-6-9 9M19 14v5H5V5h5"/></svg>
+          </button>
           <div class="offerings-matrix-view-switch" role="group" aria-label="Catalog view">
             <button type="button" class="offerings-matrix-view is-active" data-matrix-view="matrix" aria-pressed="true">
               <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg> Matrix
@@ -93,15 +97,6 @@
               <option value="data">Data</option><option value="cloud">Cloud</option>
               <option value="netsec">NetSec</option><option value="salesforce">Salesforce</option>
               <option value="managed">Managed Services</option>
-            </select>
-            <svg class="offerings-matrix-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-          </label>
-          <label class="offerings-matrix-select-wrap">
-            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h4l3-6 4 12 3-6h4"/></svg>
-            <select id="offerings-matrix-status" aria-label="Filter by reference marking" title="Asterisks from the provided reference do not indicate verified availability">
-              <option value="all">All Statuses</option>
-              <option value="unmarked">Unmarked</option>
-              <option value="marked">Marked (*)</option>
             </select>
             <svg class="offerings-matrix-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
           </label>

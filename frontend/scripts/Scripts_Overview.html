@@ -359,6 +359,9 @@
   function getTriggerLabel(trigger) {
     if (!trigger) return "This resource";
 
+    const resourceLabel = trigger.matches(".overview-reference-row")
+      ? trigger.querySelector(':scope > :not([aria-hidden="true"])') : null;
+    if (resourceLabel) return resourceLabel.textContent.trim();
     const ariaLabel = String(
       trigger.getAttribute("aria-label") || ""
     ).trim();
@@ -843,12 +846,438 @@
     pageRoot.dataset.overviewManagedTooltipBound = "true";
   }
 
+
+  // Shared Overview display labels; independent of managed URL keys.
+  const labelGroups = [
+  [
+    "Hero banner",
+    [
+      [
+        "hero-eyebrow",
+        "Eyebrow",
+        ".overview-eyebrow",
+        32
+      ],
+      [
+        "hero-title-first",
+        "Headline — first line",
+        "[data-overview-copy=\"hero-title-first\"]",
+        45
+      ],
+      [
+        "hero-title-prefix",
+        "Headline — second line prefix",
+        "[data-overview-copy=\"hero-title-prefix\"]",
+        24
+      ],
+      [
+        "hero-title-accent",
+        "Headline — highlighted text",
+        ".overview-title-accent",
+        45
+      ],
+      [
+        "hero-description",
+        "Description",
+        ".overview-description",
+        160
+      ]
+    ]
+  ],
+  [
+    "About Novare",
+    [
+      [
+        "about-novare-title",
+        "Card title",
+        "#overview-about-novare-title",
+        45
+      ],
+      [
+        "about-novare-description",
+        "Card description",
+        "[aria-labelledby=\"overview-about-novare-title\"] .overview-reference-heading-copy p",
+        150
+      ],
+      [
+        "resource-corporate-overview",
+        null,
+        "[data-overview-action=\"corporate-overview\"] > :not([aria-hidden=\"true\"])",
+        90
+      ],
+      [
+        "resource-novare-solution-groups",
+        null,
+        "[data-overview-action=\"novare-solution-groups\"] > :not([aria-hidden=\"true\"])",
+        90
+      ],
+      [
+        "resource-accounts-industry-focus",
+        null,
+        "[data-overview-action=\"accounts-industry-focus\"] > :not([aria-hidden=\"true\"])",
+        90
+      ],
+      [
+        "resource-partner-ecosystem",
+        null,
+        "[data-overview-action=\"partner-ecosystem\"] > :not([aria-hidden=\"true\"])",
+        90
+      ],
+      [
+        "resource-corporate-pitchbook",
+        null,
+        "[data-overview-action=\"corporate-pitchbook\"] > :not([aria-hidden=\"true\"])",
+        90
+      ]
+    ]
+  ],
+  [
+    "About SC&A",
+    [
+      [
+        "about-sca-title",
+        "Card title",
+        "#overview-about-sca-title",
+        45
+      ],
+      [
+        "about-sca-description",
+        "Card description",
+        "[aria-labelledby=\"overview-about-sca-title\"] .overview-reference-heading-copy p",
+        150
+      ],
+      [
+        "resource-charter-mandate",
+        null,
+        "[data-overview-action=\"charter-mandate\"] > :not([aria-hidden=\"true\"])",
+        90
+      ],
+      [
+        "resource-strategy-practice-vision",
+        null,
+        "[data-overview-action=\"strategy-practice-vision\"] > :not([aria-hidden=\"true\"])",
+        90
+      ],
+      [
+        "resource-presales-operating-model",
+        null,
+        "[data-overview-action=\"presales-operating-model\"] > :not([aria-hidden=\"true\"])",
+        90
+      ],
+      [
+        "resource-organization-roles",
+        null,
+        "[data-overview-action=\"organization-roles\"] > :not([aria-hidden=\"true\"])",
+        90
+      ],
+      [
+        "resource-ways-of-working",
+        null,
+        "[data-overview-action=\"ways-of-working\"] > :not([aria-hidden=\"true\"])",
+        90
+      ],
+      [
+        "resource-performance-okrs",
+        null,
+        "[data-overview-action=\"performance-okrs\"] > :not([aria-hidden=\"true\"])",
+        90
+      ],
+      [
+        "resource-sca-general-guidelines",
+        null,
+        "[data-overview-action=\"sca-general-guidelines\"] > :not([aria-hidden=\"true\"])",
+        90
+      ]
+    ]
+  ],
+  [
+    "Directories",
+    [
+      [
+        "directories-title",
+        "Card title",
+        "#overview-directories-title",
+        45
+      ],
+      [
+        "directories-description",
+        "Card description",
+        "[aria-labelledby=\"overview-directories-title\"] .overview-reference-heading-copy p",
+        150
+      ],
+      [
+        "resource-sca-directory",
+        null,
+        "[data-overview-action=\"sca-directory\"] > :not([aria-hidden=\"true\"])",
+        90
+      ],
+      [
+        "resource-accounts-directory",
+        null,
+        "[data-overview-action=\"accounts-directory\"] > :not([aria-hidden=\"true\"])",
+        90
+      ],
+      [
+        "resource-partners-directory",
+        null,
+        "[data-overview-action=\"partners-directory\"] > :not([aria-hidden=\"true\"])",
+        90
+      ]
+    ]
+  ]
+];
+  const labelState = { root: null, defaults: Object.create(null), values: {}, loaded: false, loading: false, saving: false, dialog: null, request: null, editorSession: 0 };
+
+  function labelAdmin() {
+    return Boolean(window.NexusManagedLinks && window.NexusManagedLinks.isCurrentUserAdmin());
+  }
+
+  function labelRpcAvailable() {
+    return typeof google !== "undefined" && google.script && google.script.run;
+  }
+
+  function labelFields() {
+    return labelGroups.reduce(function (all, group) { return all.concat(group[1]); }, []);
+  }
+
+  function applyOverviewLabels(root) {
+    if (!root) return;
+    labelFields().forEach(function (field) {
+      const key = field[0];
+      const node = root.querySelector(field[2]);
+      if (!node) return;
+      if (!Object.prototype.hasOwnProperty.call(labelState.defaults, key)) {
+        labelState.defaults[key] = node.textContent.trim();
+      }
+      const value = Object.prototype.hasOwnProperty.call(labelState.values, key)
+        ? labelState.values[key] : labelState.defaults[key];
+      if (node.textContent !== value) node.textContent = value;
+      // Keep the card arrow and artwork fallback accessible after a rename.
+      if (/-title$/.test(key) && key !== "hero-title") {
+        const card = node.closest(".overview-reference-card");
+        if (card) {
+          const arrow = card.querySelector(".overview-card-arrow");
+          if (arrow) arrow.setAttribute("aria-label", "Open " + value);
+          const fallback = card.querySelector(".overview-reference-image-fallback");
+          if (fallback) {
+            fallback.setAttribute("aria-label", value + " visual unavailable");
+            // Avoid replacing an image loader while it is active.
+            if (!fallback.classList.contains("nexus-image-loader") && !fallback.children.length) fallback.textContent = value;
+            fallback.dataset.nexusOriginalAriaLabel = value + " visual unavailable";
+          }
+        }
+      }
+    });
+  }
+
+  function syncLabelToolbar() {
+    const root = labelState.root;
+    if (!root) return;
+    const toolbar = root.querySelector("[data-overview-label-toolbar]");
+    const button = root.querySelector("[data-overview-label-edit]");
+    if (toolbar) toolbar.hidden = !labelAdmin();
+    if (button) button.disabled = labelState.saving;
+    if (!labelAdmin() && labelState.dialog && labelState.dialog.open && !labelState.saving) labelState.dialog.close();
+  }
+
+  // Coalesce page prefetch and editor reads; every caller receives a result.
+  function loadOverviewLabels(onSuccess, onFailure) {
+    const listener = { success: onSuccess, failure: onFailure };
+    if (labelState.request) {
+      labelState.request.listeners.push(listener);
+      return;
+    }
+    const request = { listeners: [listener], timer: null };
+    labelState.request = request;
+    labelState.loading = true;
+    syncLabelToolbar();
+    function finish(error, result) {
+      if (labelState.request !== request) return; // Ignore timed-out/obsolete responses.
+      window.clearTimeout(request.timer);
+      labelState.request = null;
+      labelState.loading = false;
+      if (!error) {
+        try {
+          if (!result || result.ok !== true || !result.labels || typeof result.labels !== "object" || Array.isArray(result.labels)) throw new Error("Invalid response.");
+          labelState.values = result.labels;
+          applyOverviewLabels(labelState.root);
+          labelState.loaded = true;
+        } catch (err) { error = err; }
+      }
+      syncLabelToolbar();
+      if (error) console.warn("[Overview Labels] Unable to load saved labels.", error);
+      request.listeners.forEach(function (item) {
+        const callback = error ? item.failure : item.success;
+        if (callback) {
+          try { callback(error); }
+          catch (err) { console.error("[Overview Labels] Editor callback failed.", err); if (!error && item.failure) item.failure(err); }
+        }
+      });
+    }
+    request.timer = window.setTimeout(function () {
+      finish(new Error("Google Sheets is taking longer than expected. Please retry."));
+    }, 20000);
+    try {
+      if (!labelRpcAvailable()) throw new Error("Apps Script is unavailable.");
+      google.script.run.withSuccessHandler(function (result) { finish(null, result); })
+        .withFailureHandler(function (error) { finish(error || new Error("Unable to load labels.")); }).getOverviewLabels();
+    } catch (error) { finish(error); }
+  }
+
+  function openOverviewLabelEditor() {
+    if (!labelAdmin() || labelState.saving) return;
+    const session = ++labelState.editorSession;
+    const dialog = labelState.dialog || document.createElement("dialog");
+    if (!labelState.dialog) {
+      dialog.className = "overview-label-dialog";
+      dialog.setAttribute("aria-labelledby", "overview-label-editor-title");
+      dialog.innerHTML = '<form class="overview-label-form"><header class="overview-label-header"><div><p>OVERVIEW / ADMIN</p><h2 id="overview-label-editor-title">Edit Overview labels</h2><span>Change the visible text without changing any resource links.</span></div><button type="button" class="overview-label-close" aria-label="Close">×</button></header><div class="overview-label-fields"></div><footer class="overview-label-footer"><p class="overview-label-message" role="status" aria-live="polite"></p><div class="overview-label-actions"><button type="button" class="overview-label-secondary" data-label-reset>Reset all to defaults</button><button type="button" class="overview-label-secondary" data-label-cancel>Cancel</button><button type="submit" class="overview-label-primary">Save changes</button></div></footer></form>';
+      document.body.appendChild(dialog);
+      labelState.dialog = dialog;
+    }
+    const form = dialog.querySelector("form");
+    const fields = dialog.querySelector(".overview-label-fields");
+    const message = dialog.querySelector(".overview-label-message");
+    const save = form.querySelector('[type="submit"]');
+    const reset = form.querySelector("[data-label-reset]");
+    const close = function () { if (!labelState.saving) { ++labelState.editorSession; dialog.close(); } };
+    dialog.querySelector(".overview-label-close").onclick = close;
+    dialog.querySelector("[data-label-cancel]").onclick = close;
+    dialog.oncancel = function (event) { event.preventDefault(); close(); };
+    dialog.onclick = function (event) { if (event.target === dialog) close(); };
+    function isCurrent() { return dialog.open && labelAdmin() && session === labelState.editorSession; }
+    function showLoading() {
+      fields.setAttribute("aria-busy", "true");
+      dialog.dataset.labelPhase = "loading";
+      fields.innerHTML = '<div class="overview-label-load-heading"><div class="overview-label-spinner" aria-hidden="true"></div><div><strong>Loading Overview labels</strong><span>Fetching the latest content from Google Sheets.</span></div></div><div class="overview-label-skeleton" aria-hidden="true"><div class="overview-label-skeleton-group"><i></i><div><b></b><b></b><b></b><b></b></div></div><div class="overview-label-skeleton-group"><i></i><div><b></b><b></b></div></div></div>';
+      message.textContent = "Connecting to the content registry…";
+      save.textContent = "Save changes";
+      save.disabled = true;
+      reset.disabled = true;
+      form.onsubmit = function (event) { event.preventDefault(); };
+    }
+    function showError(error) {
+      if (!isCurrent()) return;
+      fields.setAttribute("aria-busy", "false");
+      dialog.dataset.labelPhase = "error";
+      fields.innerHTML = '<div class="overview-label-load-error"><div class="overview-label-error-icon" aria-hidden="true">!</div><strong>Couldn’t load Overview labels</strong><span>Your existing content is safe. Try reconnecting to the content registry.</span><button type="button" class="overview-label-secondary" data-label-retry>Try again</button></div>';
+      message.textContent = error && error.message ? error.message : "Unable to connect. Please try again.";
+      fields.querySelector("[data-label-retry]").onclick = function () { showLoading(); loadOverviewLabels(populate, showError); };
+    }
+    showLoading();
+    if (!dialog.open) dialog.showModal();
+
+    function populate() {
+      if (!isCurrent()) return;
+      fields.replaceChildren();
+      fields.setAttribute("aria-busy", "false");
+      dialog.dataset.labelPhase = "ready";
+      const initial = Object.create(null);
+      const inputs = Object.create(null);
+      labelGroups.forEach(function (group) {
+        const section = document.createElement("fieldset");
+        const legend = document.createElement("legend");
+        legend.textContent = group[0];
+        section.appendChild(legend);
+        group[1].forEach(function (field) {
+          const key = field[0];
+          const defaultValue = labelState.defaults[key];
+          if (typeof defaultValue !== "string") return;
+          const label = document.createElement("label");
+          const fieldTitle = field[1] || defaultValue;
+          const showFieldTitle = group[0] === "Hero banner";
+          if (showFieldTitle) label.textContent = fieldTitle;
+          const input = document.createElement(key === "hero-description" ? "textarea" : "input");
+          if (!showFieldTitle) input.setAttribute("aria-label", fieldTitle);
+          if (input.tagName === "INPUT") input.type = "text";
+          else input.rows = 2;
+          input.required = true;
+          input.maxLength = field[3];
+          initial[key] = Object.prototype.hasOwnProperty.call(labelState.values, key) ? labelState.values[key] : defaultValue;
+          input.value = initial[key];
+          inputs[key] = input;
+          label.appendChild(input);
+          section.appendChild(label);
+        });
+        fields.appendChild(section);
+      });
+      message.textContent = "Changes apply to everyone. Reset restores the original page copy when saved.";
+      save.disabled = false;
+      reset.disabled = false;
+      reset.onclick = function () {
+        Object.keys(inputs).forEach(function (key) { inputs[key].value = labelState.defaults[key]; });
+        message.textContent = "Defaults restored in this form. Save changes to publish.";
+      };
+      form.onsubmit = function (event) {
+        event.preventDefault();
+        if (labelState.saving || !labelAdmin()) return;
+        const changes = Object.create(null);
+        for (const key of Object.keys(inputs)) {
+          const value = inputs[key].value.trim();
+          if (!value || (key !== "hero-description" && /[\r\n]/.test(value))) {
+            message.textContent = "Enter non-empty text; only the hero description supports multiple lines.";
+            inputs[key].focus();
+            return;
+          }
+          if (value !== initial[key]) changes[key] = value === labelState.defaults[key] ? null : value;
+        }
+        if (!Object.keys(changes).length) { dialog.close(); return; }
+        labelState.saving = true;
+        syncLabelToolbar();
+        form.querySelectorAll("button, input, textarea").forEach(function (el) { el.disabled = true; });
+        dialog.dataset.labelPhase = "saving";
+        save.textContent = "Saving…";
+        message.textContent = "Saving labels to Google Sheets…";
+        function done() {
+          labelState.saving = false;
+          dialog.dataset.labelPhase = "ready";
+          save.textContent = "Save changes";
+          form.querySelectorAll("button, input, textarea").forEach(function (el) { el.disabled = false; });
+          syncLabelToolbar();
+        }
+        function fail(error) {
+          done();
+          message.textContent = "Unable to save: " + (error && error.message ? error.message : "Please try again.");
+        }
+        google.script.run.withSuccessHandler(function (result) {
+          if (!result || result.ok !== true || !result.labels) { fail(new Error("Invalid response.")); return; }
+          labelState.values = result.labels;
+          applyOverviewLabels(labelState.root);
+          done();
+          if (dialog.open) dialog.close();
+          const status = labelState.root && labelState.root.querySelector("#overview-status");
+          if (status) {
+            status.textContent = "Overview labels updated successfully.";
+            status.classList.add("is-visible");
+            window.clearTimeout(status._nexusStatusTimer);
+            status._nexusStatusTimer = window.setTimeout(function () { status.classList.remove("is-visible"); }, 3000);
+          }
+        }).withFailureHandler(fail).saveOverviewLabels(Object.assign({}, changes));
+      };
+    }
+    loadOverviewLabels(populate, showError);
+  }
+
+  function initializeOverviewLabels(root) {
+    labelState.root = root;
+    applyOverviewLabels(root);
+    const button = root.querySelector("[data-overview-label-edit]");
+    if (button && !button.dataset.labelBound) {
+      button.dataset.labelBound = "true";
+      button.addEventListener("click", openOverviewLabelEditor);
+    }
+    syncLabelToolbar();
+    if (!labelState.loaded) loadOverviewLabels();
+  }
+  document.addEventListener("nexus:viewmodechange", syncLabelToolbar);
+
   function initialize(pageRoot) {
     if (!pageRoot) return;
 
     applyLinkKeys(pageRoot);
     bindManagedLinkClicks(pageRoot);
     bindUnavailableTooltip(pageRoot);
+    initializeOverviewLabels(pageRoot);
 
     if (state.loaded) {
       applyResolvedState(pageRoot);
@@ -862,6 +1291,10 @@
 
   window.NexusOverviewLinks = Object.freeze({
     initialize: initialize,
+    refreshLabels: function (root) {
+      labelState.root = root;
+      if (!labelState.saving && !(labelState.dialog && labelState.dialog.open)) loadOverviewLabels();
+    },
     applyLinkKeys: applyLinkKeys,
     getLinkKeyForAction: getLinkKeyForAction,
     getConfiguredLinkKeys: getConfiguredLinkKeys,

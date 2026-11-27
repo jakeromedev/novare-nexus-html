@@ -10,7 +10,7 @@
   --matrix-blue: #176af5;
   --matrix-teal: #05c8e5;
   --matrix-orange: #f46617;
-  --matrix-purple: #8429ed;
+  --matrix-purple: #0d9488;
   --matrix-soft-line: #d4e4ff;
   color: var(--matrix-navy);
   background: #f4faff;
@@ -226,6 +226,43 @@
   font: inherit; font-size: .66rem; font-weight: 590;
 }
 .offerings-page--matrix .offerings-matrix-search-wrap input::placeholder { color: #7389aa; }
+/* Novare Next uses the shared managed-link behavior, with a distinct CTA. */
+.offerings-page--matrix .offerings-matrix-next-link {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  gap: 7px;
+  min-height: 37px;
+  min-width: 0;
+  padding: 0 12px;
+  border: 1px solid #2459bb;
+  border-radius: 9px;
+  background: linear-gradient(115deg,#1747a4,#286bd5);
+  color: #fff;
+  font: inherit;
+  font-size: .68rem;
+  font-weight: 780;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 3px 9px rgb(40 96 158 / 14%);
+  transition: background .18s ease, box-shadow .18s ease;
+}
+.offerings-page--matrix .offerings-matrix-next-link:hover {
+  background: linear-gradient(115deg,#133d90,#205fc5);
+  box-shadow: 0 4px 12px rgb(40 96 158 / 23%);
+}
+.offerings-page--matrix .offerings-matrix-next-link:focus-visible {
+  outline: 3px solid #80c1ff;
+  outline-offset: 2px;
+}
+.offerings-page--matrix .offerings-matrix-next-link[data-managed-link-missing="true"] {
+  background: #f2f5f8;
+  border-color: #d7dee7;
+  color: #6e7c8d;
+  box-shadow: none;
+}
+
 /* Velocity Offerings — a distinct premium resource card between the matrix and IP section. */
 .offerings-page--matrix .offerings-velocity-section {
   position: relative; isolation: isolate;
@@ -313,7 +350,7 @@
 .offerings-page--matrix .offerings-matrix-head-coe svg { width: 19px; height: 19px; fill: none; stroke: #7ae3ff; stroke-width: 1.8; }
 .offerings-page--matrix .offerings-matrix-stage-head.is-think { background: linear-gradient(100deg,#f76f1c,#b7360f); }
 .offerings-page--matrix .offerings-matrix-stage-head.is-build { background: linear-gradient(100deg,#256be9,#173f9a); }
-.offerings-page--matrix .offerings-matrix-stage-head.is-run { background: linear-gradient(100deg,#8226e6,#49148c); }
+.offerings-page--matrix .offerings-matrix-stage-head.is-run { background: linear-gradient(100deg,#0f766e,#115e59); }
 .offerings-page--matrix .offerings-matrix-stage-head > svg { width: 25px; height: 25px; flex: 0 0 25px; fill: none; stroke: #fff; stroke-width: 1.65; stroke-linecap: round; stroke-linejoin: round; }
 .offerings-page--matrix .offerings-matrix-stage-copy { display: grid; gap: 1px; min-width: 0; }
 .offerings-page--matrix .offerings-matrix-stage-copy strong { font-size: .99rem; font-weight: 900; letter-spacing: .01em; line-height: 1.05; }
@@ -350,7 +387,7 @@
 }
 .offerings-page--matrix .offerings-matrix-cell--think { background: #fff9f3; }
 .offerings-page--matrix .offerings-matrix-cell--build { background: #f4f9ff; }
-.offerings-page--matrix .offerings-matrix-cell--run { background: #fcf8ff; }
+.offerings-page--matrix .offerings-matrix-cell--run { background: #f2fbf9; }
 .offerings-page--matrix .offerings-matrix-item {
   display: flex; align-items: center; width: 100%; min-width: 0;
   gap: 10px; min-height: 38px; padding: 7px 10px;
@@ -365,7 +402,7 @@
 }
 .offerings-page--matrix .offerings-matrix-item[data-stage="think"] { --item-accent: #ff8328; --item-line: #ffc38d; --item-text: #ae3411; }
 .offerings-page--matrix .offerings-matrix-item[data-stage="build"] { --item-accent: #398aff; --item-line: #acd0ff; --item-text: #1148b6; }
-.offerings-page--matrix .offerings-matrix-item[data-stage="run"] { --item-accent: #8c34ee; --item-line: #d9b5ff; --item-text: #6422b4; }
+.offerings-page--matrix .offerings-matrix-item[data-stage="run"] { --item-accent: #0d9488; --item-line: #99ded5; --item-text: #0f766e; }
 .offerings-page--matrix .offerings-matrix-offering-icon { width: 17px; height: 17px; flex: 0 0 17px; fill: none; stroke: var(--item-accent); stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
 .offerings-page--matrix .offerings-matrix-item-label { display: grid; gap: 2px; min-width: 0; }
 .offerings-page--matrix .offerings-matrix-item-name { font-size: .73rem; font-weight: 800; line-height: 1.15; overflow-wrap: anywhere; }
@@ -375,7 +412,8 @@
   display: grid; place-items: center; min-width: 0;
   padding: 0 5px; color: #2866ff; background: #f8fbff;
 }
-.offerings-page--matrix .offerings-matrix-connector.is-purple { color: #8635f9; }
+/* Legacy class name retained for the Build-to-Run connector emitted by the matrix script. */
+.offerings-page--matrix .offerings-matrix-connector.is-purple { color: #0d9488; }
 .offerings-page--matrix .offerings-matrix-connector svg { width: 100%; max-width: 39px; height: 31px; overflow: visible; }
 .offerings-page--matrix .offerings-matrix-connector.is-empty { color: #ccd8ea; font-weight: 700; }
 .offerings-page--matrix .offerings-matrix-grid-row.has-multiple-build .offerings-matrix-connector svg { height: 62px; }
@@ -399,7 +437,7 @@
 .offerings-page--matrix .offerings-matrix-table-stage { display: inline-block; border-radius: 6px; padding: 5px 9px; font-weight: 850; font-size: .64rem; }
 .offerings-page--matrix .offerings-matrix-table-stage.is-think { background: #fff1e5; color: #ac4209; }
 .offerings-page--matrix .offerings-matrix-table-stage.is-build { background: #e5f0ff; color: #215aca; }
-.offerings-page--matrix .offerings-matrix-table-stage.is-run { background: #f3e9ff; color: #7830c9; }
+.offerings-page--matrix .offerings-matrix-table-stage.is-run { background: #ccfbf1; color: #115e59; }
 .offerings-page--matrix .offerings-matrix-table-title { padding: 0; border: 0; background: transparent; font: inherit; font-weight: 800; color: #1454b8; cursor: pointer; text-align: left; }
 .offerings-page--matrix .offerings-sr-only { position: absolute; height: 1px; width: 1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; }
 
@@ -503,12 +541,13 @@
   .offerings-page--matrix .offerings-matrix-toolbar .offerings-core-heading { min-width: 0; }
   .offerings-page--matrix .offerings-matrix-toolbar .offerings-core-heading h2 { font-size: 1.14rem !important; }
   .offerings-page--matrix .offerings-matrix-toolbar .offerings-core-header-icon { width: 39px !important; height: 39px !important; flex-basis: 39px !important; }
-  .offerings-page--matrix .offerings-matrix-controls { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); width: 100%; }
-  .offerings-page--matrix .offerings-matrix-view-switch { grid-column: 1 / -1; justify-self: start; }
+  .offerings-page--matrix .offerings-matrix-controls { display: flex; flex-wrap: wrap; width: 100%; justify-content: flex-start; }
+  .offerings-page--matrix .offerings-matrix-view-switch { flex: 0 0 auto; }
   .offerings-page--matrix .offerings-matrix-toolbar-divider { display: none; }
-  .offerings-page--matrix .offerings-matrix-select-wrap { min-width: 0; }
+  .offerings-page--matrix .offerings-matrix-select-wrap { flex: 1 1 120px; min-width: 0; }
   .offerings-page--matrix .offerings-matrix-select-wrap select { flex: 1 1 auto; width: 100%; }
-  .offerings-page--matrix .offerings-matrix-search-wrap { grid-column: 1 / 2; width: 100%; }
+  .offerings-page--matrix .offerings-matrix-next-link { width: auto; flex: 0 0 auto; }
+  .offerings-page--matrix .offerings-matrix-search-wrap { flex: 1 1 100%; width: 100%; min-width: 0; }
   .offerings-page--matrix .offerings-velocity-section { align-items: flex-start; flex-wrap: wrap; gap: 12px; padding: 16px; }
   .offerings-page--matrix .offerings-velocity-emblem { width: 45px; height: 45px; flex-basis: 45px; border-radius: 12px; }
   .offerings-page--matrix .offerings-velocity-emblem svg { width: 24px; height: 24px; }

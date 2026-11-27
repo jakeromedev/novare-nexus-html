@@ -2,101 +2,29 @@
 (function () {
   "use strict";
 
-  /*
-   * ONESCA — Help & Support managed-link configuration
-   *
-   * The page already exposes readable data-support-action values.
-   * External/resource actions are mapped to the existing hs-* Asset IDs in the
-   * existing 06_Assets registry.
-   *
-   * Internal UI / same-page actions are intentionally excluded:
-   * - ask-nosca
-   * - contact-support / submit-support-request (private form)
-   * - guides-resources
-   * - view-all-faqs
-   * - view-all-resources
-   */
-
-  const SUPPORT_LINKS =
-    Object.freeze({
-      // ---------------------------------------------------------
-      // QUICK LINKS / SUPPORT RESOURCES
-      // ---------------------------------------------------------
-      "user-guides":
-        "hs-ug",
-
-      "video-tutorials":
-        "hs-vt",
-
-      "release-notes":
-        "hs-rn",
-
-      "tools-templates":
-        "hs-tt",
-
-      "policies-guidelines":
-        "hs-pg",
-
-      "process-howtos":
-        "hs-pht"
-    });
-
-  const SUPPORT_CONFIG =
-    Object.freeze({
-      namespace: "support",
-      pageLabel: "Help & Support",
-      actionAttribute:
-        "data-support-action",
-      links: SUPPORT_LINKS
-    });
-
-  function initialize(pageRoot) {
-    if (!pageRoot) return;
-    // The private contact form must work even when the managed-link registry
-    // is unavailable to the accessing employee.
-    bindContactSupportForm_(pageRoot);
-    if (window.NexusManagedLinks) {
-      window.NexusManagedLinks.initialize(pageRoot, SUPPORT_CONFIG);
-    }
-  }
-
-  function refresh(pageRoot) {
-    if (
-      !pageRoot ||
-      !window.NexusManagedLinks
-    ) {
-      return;
-    }
-
-    window.NexusManagedLinks
-      .refresh(pageRoot);
-  }
-
-  function getConfiguredLinkKeys() {
-    return Object.keys(
-      SUPPORT_LINKS
-    ).map(function (action) {
-      return SUPPORT_LINKS[action];
-    });
-  }
-
-  /* A private form, not a link. Submissions use the signed owner bridge.
-   * No spreadsheet or shared support inbox access is granted to employees. */
+  // Inline private support form; identity and submissions use the existing signed owner bridge.
+  // No employee access to the support registry or spreadsheet is needed.
   function bindContactSupportForm_(pageRoot) {
-    const modal = pageRoot.querySelector('#support-contact-modal');
+    const panel = pageRoot.querySelector('#support-contact-panel');
     const form = pageRoot.querySelector('#support-contact-form');
-    if (!modal || !form || modal.dataset.bound === 'true') return;
-    const concern = pageRoot.querySelector('#support-contact-message');
-    const counter = pageRoot.querySelector('#support-contact-counter');
-    const submit = pageRoot.querySelector('#support-contact-submit');
-    const error = pageRoot.querySelector('#support-contact-error');
-    const emailEl = pageRoot.querySelector('#support-contact-email');
-    const label = pageRoot.querySelector('#support-submit-label');
-    const formView = pageRoot.querySelector('#support-modal-form-view');
-    const successView = pageRoot.querySelector('#support-modal-success');
+    if (!panel || !form || panel.dataset.bound === 'true') return;
+    const find = function (id) { return pageRoot.querySelector('#' + id); };
+    const concern = find('support-contact-message');
+    const counter = find('support-contact-counter');
+    const submit = find('support-contact-submit');
+    const clear = find('support-clear-message');
+    const error = find('support-contact-error');
+    const emailEl = find('support-contact-email');
+    const verified = find('support-account-verified');
+    const retry = find('support-identity-retry');
+    const label = find('support-submit-label');
+    const formView = find('support-contact-form-view');
+    const successView = find('support-contact-success');
+    const newRequest = find('support-new-request');
     let verifiedEmail = '';
+    let checking = false;
     let pending = false;
-    let lastTrigger = null;
+    let identityAttempt = 0;
 
     function showError(message) {
       error.textContent = message || 'Something went wrong. Please try again.';
@@ -104,58 +32,72 @@
     }
     function clearError() { error.hidden = true; error.textContent = ''; }
     function updateForm() {
-      const n = concern.value.length;
-      counter.textContent = n + ' / 2000';
-      submit.disabled = pending || !verifiedEmail || concern.value.trim().length < 1;
+      counter.textContent = concern.value.length + ' / 2000';
+      submit.disabled = pending || checking || !verifiedEmail || !concern.value.trim() || concern.value.length > 2000;
+      clear.disabled = pending || !concern.value;
+      concern.readOnly = pending;
       submit.classList.toggle('is-loading', pending);
+      form.setAttribute('aria-busy', String(pending));
       label.textContent = pending ? 'Sending…' : 'Send concern';
     }
-    function close() {
-      if (pending) return;
-      modal.hidden = true;
-      clearError();
-      if (lastTrigger && lastTrigger.isConnected) lastTrigger.focus();
-    }
-    function open(trigger) {
-      lastTrigger = trigger || document.activeElement;
-      pending = false;
+    function verifyIdentity() {
+      if (checking || pending) return;
+      const attempt = ++identityAttempt;
+      checking = true;
       verifiedEmail = '';
+      verified.hidden = true;
+      retry.hidden = true;
       emailEl.textContent = 'Checking your account…';
-      form.reset();
-      formView.hidden = false;
-      successView.hidden = true;
       clearError();
       updateForm();
-      modal.hidden = false;
-      modal.querySelector('[data-support-modal-close]')?.focus();
-      if (!window.google || !google.script || !google.script.run) {
-        showError('Support submission is only available from the deployed NEXUS portal.');
-        return;
-      }
-      google.script.run.withSuccessHandler(function (result) {
-        if (modal.hidden) return;
+      let timer;
+      function finish(result, message) {
+        if (attempt !== identityAttempt || !checking) return;
+        clearTimeout(timer);
+        checking = false;
         verifiedEmail = result && result.ok && typeof result.email === 'string' ? result.email : '';
         emailEl.textContent = verifiedEmail || 'Novare account could not be verified';
-        if (!verifiedEmail) showError('Please open NEXUS using your Novare Workspace account.');
+        verified.hidden = !verifiedEmail;
+        retry.hidden = !!verifiedEmail;
+        if (!verifiedEmail) showError(message || 'Please open NEXUS using your Novare Workspace account.');
         updateForm();
-        if (verifiedEmail) concern.focus();
+      }
+      if (!window.google || !google.script || !google.script.run) {
+        finish(null, 'Support submission is only available from the deployed NEXUS portal.');
+        return;
+      }
+      timer = setTimeout(function () { finish(null, 'Account verification timed out. Please retry.'); }, 20000);
+      google.script.run.withSuccessHandler(function (result) {
+        finish(result);
       }).withFailureHandler(function (err) {
-        if (modal.hidden) return;
-        emailEl.textContent = 'Unable to verify Novare account';
-        showError('Please reload NEXUS using your Novare Workspace account.');
         console.warn('[NEXUS Support] Identity verification failed:', err && err.message);
-        updateForm();
+        finish(null, 'Unable to verify your account. Please retry or reload NEXUS.');
       }).getNexusSupportIdentity();
     }
-    concern.addEventListener('input', function () { clearError(); updateForm(); });
+    concern.addEventListener('input', function () { if (verifiedEmail) clearError(); updateForm(); });
+    clear.addEventListener('click', function () {
+      if (pending) return;
+      concern.value = '';
+      if (verifiedEmail) clearError();
+      updateForm();
+      concern.focus();
+    });
+    retry.addEventListener('click', verifyIdentity);
+    newRequest.addEventListener('click', function () {
+      form.reset();
+      clearError();
+      successView.hidden = true;
+      formView.hidden = false;
+      updateForm();
+      concern.focus();
+    });
     form.addEventListener('submit', function (event) {
       event.preventDefault();
-      if (pending) return;
+      if (pending || checking) return;
       const message = concern.value.trim();
       if (!verifiedEmail) { showError('We could not verify your Novare account.'); return; }
-      if (message.length < 1 || message.length > 2000) {
-        showError('Please enter at least one character (up to 2,000).');
-        return;
+      if (!message || message.length > 2000) {
+        showError('Please enter at least one character (up to 2,000).'); return;
       }
       if (!window.google || !google.script || !google.script.run) {
         showError('Unable to connect to NEXUS support. Please retry from the portal.'); return;
@@ -171,12 +113,11 @@
         }
         formView.hidden = true;
         successView.hidden = false;
-        pageRoot.querySelector('#support-success-reference').textContent = result.reference;
+        find('support-success-reference').textContent = result.reference;
         const date = new Date(result.submittedAt || '');
-        pageRoot.querySelector('#support-success-timestamp').textContent =
-          Number.isNaN(date.getTime()) ? 'Just now' :
+        find('support-success-timestamp').textContent = Number.isNaN(date.getTime()) ? 'Just now' :
           date.toLocaleString('en-PH', { timeZone: 'Asia/Manila', dateStyle: 'medium', timeStyle: 'short' });
-        pageRoot.querySelector('.nexus-support-done')?.focus();
+        if (newRequest.getClientRects().length) newRequest.focus();
       }).withFailureHandler(function (err) {
         pending = false;
         updateForm();
@@ -184,42 +125,27 @@
         showError('Unable to save your concern. Please retry, or contact your NEXUS administrator.');
       }).submitNexusSupportRequest(message);
     });
-    pageRoot.addEventListener('click', function (event) {
-      if (event.target.closest('[data-support-modal-close]') && !modal.hidden) close();
-    });
-    pageRoot.addEventListener('keydown', function (event) {
-      if (modal.hidden) return;
-      if (event.key === 'Escape') { event.preventDefault(); close(); return; }
-      if (event.key !== 'Tab') return;
-      const focusables = Array.from(modal.querySelectorAll('button:not([disabled]), textarea:not([disabled])'))
-        .filter(function (el) { return el.getClientRects().length && el.closest('[hidden]') === null; });
-      if (!focusables.length) return;
-      if (event.shiftKey && document.activeElement === focusables[0]) {
-        event.preventDefault(); focusables[focusables.length - 1].focus();
-      } else if (!event.shiftKey && document.activeElement === focusables[focusables.length - 1]) {
-        event.preventDefault(); focusables[0].focus();
-      }
-    });
-    modal._nexusOpen = open;
-    modal.dataset.bound = 'true';
+    panel.dataset.bound = 'true';
+    verifyIdentity();
   }
-
-  function openContactForm(pageRoot, trigger) {
+  function initialize(pageRoot) {
+    if (pageRoot) bindContactSupportForm_(pageRoot);
+  }
+  // Retain the public navigation hook for any existing support shortcuts.
+  function openContactForm(pageRoot) {
     if (!pageRoot) return;
-    const root = pageRoot.querySelector('#support-contact-modal') ? pageRoot : pageRoot.querySelector('.support-page');
-    if (!root) return;
-    bindContactSupportForm_(root);
-    const modal = root.querySelector('#support-contact-modal');
-    if (modal && typeof modal._nexusOpen === 'function') modal._nexusOpen(trigger);
+    initialize(pageRoot);
+    const panel = pageRoot.querySelector('#support-contact-panel');
+    if (!panel) return;
+    panel.scrollIntoView({ block: 'start', behavior: 'auto' });
+    const title = panel.querySelector('#support-contact-title');
+    if (title) title.focus({ preventScroll: true });
   }
-
-  window.NexusSupportLinks =
-    Object.freeze({
-      initialize: initialize,
-      refresh: refresh,
-      openContactForm: openContactForm,
-      getConfiguredLinkKeys:
-        getConfiguredLinkKeys
-    });
+  window.NexusSupportLinks = Object.freeze({
+    initialize: initialize,
+    refresh: initialize,
+    openContactForm: openContactForm,
+    getConfiguredLinkKeys: function () { return []; }
+  });
 }());
 </script>
